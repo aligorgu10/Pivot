@@ -1,0 +1,41 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- 10.0.19041: Windows'un modern konuşma seslerini (TTS) kullanabilmek için -->
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Sadece sistem tepsisi simgesi (NotifyIcon) için -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>GameBooster</RootNamespace>
+    <AssemblyName>Pivot</AssemblyName>
+    <Product>Pivot</Product>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <!-- WFAC010: WinForms'un DPI önerisi; pencereler WPF olduğu için geçerli değil -->
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+    <!-- Dağıtım çıktısı ve kurulum programı projenin parçası değil -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);Dagitim\**;Kurulum\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WinForms ile WPF'in aynı adlı sınıfları karışmasın (Application, MessageBox, Button...) -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- GPU kullanımını Windows performans sayaçlarından okumak için -->
+    <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="8.0.1" />
+    <!-- Ses değiştirici: mikrofonu okuyup VB-Cable'a göndermek için -->
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+</Project>

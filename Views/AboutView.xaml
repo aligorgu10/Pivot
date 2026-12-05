@@ -1,0 +1,239 @@
+﻿<UserControl x:Class="GameBooster.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="FeatureTile" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource InsetBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="14" />
+            <Setter Property="Margin" Value="0,0,10,10" />
+        </Style>
+        <Style x:Key="FeatureIcon" TargetType="Border">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style x:Key="FeatureGlyph" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="FeatureName" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,10,0,0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+        <Style x:Key="FeatureDesc" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,3,0,0" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
+        <Style x:Key="StepNum" TargetType="Border">
+            <Setter Property="Width" Value="26" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="CornerRadius" Value="13" />
+            <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+        </Style>
+        <Style x:Key="StepNumText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="Q" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,14,0,0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+        <Style x:Key="A" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Margin" Value="0,3,0,0" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- ===== Tanıtım ===== -->
+        <Border CornerRadius="16" Padding="28,26" Margin="0,0,0,16" ClipToBounds="True">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#3B2A5C" Offset="0" />
+                    <GradientStop Color="#241D33" Offset="0.6" />
+                    <GradientStop Color="#1B1826" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Image x:Name="Logo" Width="84" Height="84" VerticalAlignment="Top" RenderOptions.BitmapScalingMode="HighQuality" />
+                <StackPanel Grid.Column="1" Margin="22,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Pivot" FontSize="32" FontWeight="Bold" Foreground="White" />
+                        <Border Background="#33FFFFFF" CornerRadius="6" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="VersionText" FontSize="12" FontWeight="SemiBold" Foreground="White" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Text="Oyuncular için hepsi bir arada yardımcı." FontSize="15" Foreground="#E6DDF7" Margin="0,6,0,0" />
+                    <TextBlock FontSize="13" Foreground="#B9AECF" Margin="0,10,0,0" TextWrapping="Wrap" LineHeight="20"
+                               Text="Oyun Modu, görüntü filtresi, crosshair, çözünürlük, ses değiştirici ve göz koruma tek bir yerde. Tek tıkla aç, kısayolla oyundan çıkmadan değiştir." />
+                    <WrapPanel Margin="0,14,0,0">
+                        <Border Background="#2622C55E" BorderBrush="#5522C55E" BorderThickness="1" CornerRadius="12" Padding="10,4" Margin="0,0,8,0">
+                            <TextBlock Text="✓ Oyunlara dokunmaz" FontSize="12" Foreground="#86EFAC" />
+                        </Border>
+                        <Border Background="#2622C55E" BorderBrush="#5522C55E" BorderThickness="1" CornerRadius="12" Padding="10,4" Margin="0,0,8,0">
+                            <TextBlock Text="✓ Anti-cheat dostu" FontSize="12" Foreground="#86EFAC" />
+                        </Border>
+                        <Border Background="#2622C55E" BorderBrush="#5522C55E" BorderThickness="1" CornerRadius="12" Padding="10,4">
+                            <TextBlock Text="✓ Ücretsiz" FontSize="12" Foreground="#86EFAC" />
+                        </Border>
+                    </WrapPanel>
+                    <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,16,0,0" Padding="14,8"
+                            Click="Hardware_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" />
+                            <TextBlock Text="Bilgisayarımı göster" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ===== Neler yapabilir ===== -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Neler yapabilir?" Style="{StaticResource SectionTitle}" Margin="0,0,0,14" />
+                <UniformGrid Columns="3" Margin="0,0,-10,-10">
+                    <Border Style="{StaticResource FeatureTile}">
+                        <StackPanel>
+                            <Border Style="{StaticResource FeatureIcon}" Background="#ff9f0a"><TextBlock Text="&#xE7FC;" Style="{StaticResource FeatureGlyph}" /></Border>
+                            <TextBlock Text="Oyun Modu" Style="{StaticResource FeatureName}" />
+                            <TextBlock Text="Bilgisayarı tek tıkla oyuna hazırlar." Style="{StaticResource FeatureDesc}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource FeatureTile}">
+                        <StackPanel>
+                            <Border Style="{StaticResource FeatureIcon}" Background="#0a84ff"><TextBlock Text="&#xE706;" Style="{StaticResource FeatureGlyph}" /></Border>
+                            <TextBlock Text="Görüntü" Style="{StaticResource FeatureName}" />
+                            <TextBlock Text="Renk, parlaklık ve gamma filtresi." Style="{StaticResource FeatureDesc}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource FeatureTile}">
+                        <StackPanel>
+                            <Border Style="{StaticResource FeatureIcon}" Background="#ff453a"><TextBlock Text="&#xE710;" Style="{StaticResource FeatureGlyph}" /></Border>
+                            <TextBlock Text="Crosshair" Style="{StaticResource FeatureName}" />
+                            <TextBlock Text="Ekranın ortasına kendi nişangahın." Style="{StaticResource FeatureDesc}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource FeatureTile}">
+                        <StackPanel>
+                            <Border Style="{StaticResource FeatureIcon}" Background="#bf5af2"><TextBlock Text="&#xE7F4;" Style="{StaticResource FeatureGlyph}" /></Border>
+                            <TextBlock Text="Çözünürlük" Style="{StaticResource FeatureName}" />
+                            <TextBlock Text="Stretched ve özel çözünürlükler." Style="{StaticResource FeatureDesc}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource FeatureTile}">
+                        <StackPanel>
+                            <Border Style="{StaticResource FeatureIcon}" Background="#30b0c7"><TextBlock Text="&#xE720;" Style="{StaticResource FeatureGlyph}" /></Border>
+                            <TextBlock Text="Ses" Style="{StaticResource FeatureName}" />
+                            <TextBlock Text="Ses değiştirici ve komik seslendirme." Style="{StaticResource FeatureDesc}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource FeatureTile}">
+                        <StackPanel>
+                            <Border Style="{StaticResource FeatureIcon}" Background="#30d158"><TextBlock Text="&#xE890;" Style="{StaticResource FeatureGlyph}" /></Border>
+                            <TextBlock Text="Göz koruma" Style="{StaticResource FeatureName}" />
+                            <TextBlock Text="Mavi ışığı azaltır, göz yorulmaz." Style="{StaticResource FeatureDesc}" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+            </StackPanel>
+        </Border>
+
+        <!-- ===== Nasıl başlarım ===== -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Nasıl başlarım?" Style="{StaticResource SectionTitle}" Margin="0,0,0,12" />
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <Border Style="{StaticResource StepNum}"><TextBlock Text="1" Style="{StaticResource StepNumText}" /></Border>
+                    <TextBlock Style="{StaticResource A}" FontSize="13.5" Margin="0,3,0,0" Foreground="{DynamicResource TextBrush}"
+                               Text="Oyuna girmeden önce Oyun Modu'nu aç." />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <Border Style="{StaticResource StepNum}"><TextBlock Text="2" Style="{StaticResource StepNumText}" /></Border>
+                    <TextBlock Style="{StaticResource A}" FontSize="13.5" Margin="0,3,0,0" Foreground="{DynamicResource TextBrush}"
+                               Text="Görüntü sayfasından hazır bir ayar seç (ör. Oyun)." />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <Border Style="{StaticResource StepNum}"><TextBlock Text="3" Style="{StaticResource StepNumText}" /></Border>
+                    <TextBlock Style="{StaticResource A}" FontSize="13.5" Margin="0,3,0,0" Foreground="{DynamicResource TextBrush}"
+                               Text="Beğendiğin kurulumu Profiller'den bir isimle kaydet." />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Border Style="{StaticResource StepNum}"><TextBlock Text="4" Style="{StaticResource StepNumText}" /></Border>
+                    <TextBlock x:Name="HotkeyStep" Style="{StaticResource A}" FontSize="13.5" Margin="0,3,0,0" Foreground="{DynamicResource TextBrush}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- ===== Sık sorulanlar ===== -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Sık sorulanlar" Style="{StaticResource SectionTitle}" />
+                <TextBlock Text="Pivot yüzünden ban yer miyim?" Style="{StaticResource Q}" />
+                <TextBlock Style="{StaticResource A}"
+                           Text="Hayır. Pivot oyunların içine girmez, belleğini okumaz, üstüne çizim yapmaz. Sadece Windows ve ekran kartı ayarlarını değiştirir. Valorant açıkken kısayollar ve crosshair kendiliğinden kapanır." />
+                <TextBlock Text="Arkadaşlarım ses değiştiriciyi duymuyor." Style="{StaticResource Q}" />
+                <TextBlock Style="{StaticResource A}"
+                           Text="VB-Cable kurulu olmalı. Oyunda ve Discord'da mikrofon olarak &quot;CABLE Output&quot; seç. Ayrıntılar Ses → Kurulum ve yardım sekmesinde." />
+                <TextBlock Text="Çözünürlüğü değiştirdim, ekran bozuldu." Style="{StaticResource Q}" />
+                <TextBlock Style="{StaticResource A}"
+                           Text="Hiçbir şeye basma. 15 saniye sonra eski çözünürlüğe kendiliğinden döner." />
+                <TextBlock Text="Pivot'u tamamen nasıl kapatırım?" Style="{StaticResource Q}" />
+                <TextBlock Style="{StaticResource A}"
+                           Text="Saatin yanındaki Pivot simgesine sağ tıkla → Çıkış." />
+            </StackPanel>
+        </Border>
+
+        <!-- ===== İletişim ===== -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="İletişim" Style="{StaticResource SectionTitle}" />
+                <TextBlock Text="Bir sorun mu var ya da yeni bir özellik mi istiyorsun? Discord'dan yazabilirsin."
+                           Style="{StaticResource MutedText}" Margin="0,4,0,14" />
+                <Border Background="#1F5865F2" BorderBrush="#665865F2" BorderThickness="1" CornerRadius="12" Padding="16,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <!-- Basit, özgün bir sohbet balonu simgesi -->
+                        <Border Width="46" Height="46" CornerRadius="12" Background="#5865F2">
+                            <TextBlock Text="&#xE8BD;" FontFamily="{StaticResource IconFont}" FontSize="20" Foreground="White"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="DISCORD" FontSize="10.5" FontWeight="Bold" Foreground="#A5ACF8" />
+                            <TextBlock x:Name="DiscordName" Text="xrelann" FontSize="20" FontWeight="SemiBold" Margin="0,1,0,0"
+                                       Foreground="{DynamicResource TextBrush}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

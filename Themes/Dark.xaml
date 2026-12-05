@@ -1,0 +1,30 @@
+<!-- Varsayılan (yedek) renkler. Asıl renkler program açılınca Services\ThemeService.cs tarafından seçili temaya göre yazılır. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#212124" />
+    <SolidColorBrush x:Key="SidebarBrush"          Color="#1c1c1f" />
+    <SolidColorBrush x:Key="SidebarHoverBrush"     Color="#262629" />
+    <SolidColorBrush x:Key="CardBrush"             Color="#2a2a2e" />
+    <SolidColorBrush x:Key="CardBorderBrush"       Color="#35343b" />
+    <SolidColorBrush x:Key="InsetBrush"            Color="#232327" />
+    <SolidColorBrush x:Key="HoverBrush"            Color="#323238" />
+    <SolidColorBrush x:Key="SelectedBrush"         Color="#424149" />
+    <SolidColorBrush x:Key="ToggleOffBrush"        Color="#4a4952" />
+    <SolidColorBrush x:Key="ScrollThumbBrush"      Color="#47464e" />
+
+    <SolidColorBrush x:Key="TextBrush"             Color="#e4e4e7" />
+    <SolidColorBrush x:Key="TextMutedBrush"        Color="#a6a6ac" />
+    <SolidColorBrush x:Key="TextDimBrush"          Color="#77777d" />
+    <SolidColorBrush x:Key="TitleBrush"            Color="#ffffff" />
+
+    <SolidColorBrush x:Key="AccentBrush"           Color="#a97bff" />
+    <SolidColorBrush x:Key="AccentHoverBrush"      Color="#bb95ff" />
+    <SolidColorBrush x:Key="AccentTextBrush"       Color="#12061f" />
+    <SolidColorBrush x:Key="AccentSoftBrush"       Color="#3a3249" />
+    <Color x:Key="AccentColor">#a97bff</Color>
+    <SolidColorBrush x:Key="SuccessBrush"          Color="#30d158" />
+    <SolidColorBrush x:Key="WarningBrush"          Color="#f0b545" />
+    <SolidColorBrush x:Key="DangerBrush"           Color="#ff6b6b" />
+
+</ResourceDictionary>

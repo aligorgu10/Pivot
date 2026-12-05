@@ -1,0 +1,467 @@
+﻿<UserControl x:Class="GameBooster.Views.VoiceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:GameBooster.Views">
+    <UserControl.Resources>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+        <Style x:Key="Step" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+            <Setter Property="Margin" Value="0,4,0,0" />
+        </Style>
+
+        <!-- Ses yolu kutuları -->
+        <Style x:Key="FlowNode" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource InsetBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="12" />
+        </Style>
+        <Style x:Key="FlowIcon" TargetType="Border">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+        </Style>
+        <Style x:Key="FlowGlyph" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="FlowTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Margin" Value="10,0,0,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
+        <Style x:Key="FlowArrow" TargetType="TextBlock">
+            <Setter Property="Text" Value="&#xE72A;" />
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- Hazır ses kartı. Tag'in yanında seçiliyken kodda BorderBrush vurgu rengi olur. -->
+        <Style x:Key="VoicePreset" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{DynamicResource InsetBrush}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1.5" CornerRadius="12" Padding="14,14">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PresetGlyph" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <Style x:Key="PresetName" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,10,0,0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+        <Style x:Key="PresetDesc" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Margin" Value="0,2,0,0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Ses" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="Sesini değiştir ya da yazdığını seslendir."
+                           Style="{StaticResource PageSubtitle}" />
+            </StackPanel>
+            <local:PowerCard x:Name="Power" Grid.Column="1" Click="Power_Click" VerticalAlignment="Top" Margin="16,6,0,0" MinWidth="270" />
+        </Grid>
+
+        <!-- Sekmeler -->
+        <Border Style="{StaticResource SegmentBar}" Margin="0,0,0,16">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="TabChanger" Content="Ses değiştirici" GroupName="VoiceTab" Style="{StaticResource SegmentButton}" IsChecked="True" Checked="Tab_Checked" />
+                <RadioButton x:Name="TabTts" Content="Seslendir" GroupName="VoiceTab" Style="{StaticResource SegmentButton}" Checked="Tab_Checked" />
+                <RadioButton x:Name="TabHelp" Content="Kurulum ve yardım" GroupName="VoiceTab" Style="{StaticResource SegmentButton}" Checked="Tab_Checked" />
+            </StackPanel>
+        </Border>
+
+        <!-- VB-Cable uyarısı -->
+        <Border x:Name="CableWarning" Style="{StaticResource Card}" BorderBrush="{DynamicResource WarningBrush}" Visibility="Collapsed">
+            <Grid>
+                <StackPanel Margin="0,0,180,0">
+                    <TextBlock Text="VB-Cable kurulu değil" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" />
+                    <TextBlock Style="{StaticResource MutedText}" Margin="0,4,0,0"
+                               Text="Sesin oyuna/Discord'a gitmesi için ücretsiz VB-Cable sürücüsü gerekir. Kurmadan da deneyebilirsin: çıkışı kulaklığın seçersen sesini duyarsın ama oyun duymaz." />
+                </StackPanel>
+                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Content="VB-Cable'ı indir" Style="{StaticResource AccentButton}" Click="OpenCable_Click" Padding="14,8"
+                            ToolTip="vb-audio.com/Cable sayfasını tarayıcıda açar (ücretsiz)" />
+                    <Button Content="Nasıl kurulur?" Style="{StaticResource SecondaryButton}" Click="ShowHelp_Click" Margin="0,8,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ===== Ses değiştirici ===== -->
+        <StackPanel x:Name="ChangerPanel">
+            <!-- Ses yolu: mikrofon → Pivot → çıkış → oyun -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,16">
+                        <TextBlock Text="Ses yolu" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="RouteText" Style="{StaticResource MutedText}" FontSize="12" HorizontalAlignment="Right"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="30" />
+                            <ColumnDefinition Width="0.75*" />
+                            <ColumnDefinition Width="30" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="30" />
+                            <ColumnDefinition Width="0.75*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 1. Mikrofon -->
+                        <Border Style="{StaticResource FlowNode}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <Border Style="{StaticResource FlowIcon}">
+                                        <TextBlock Text="&#xE720;" Style="{StaticResource FlowGlyph}" />
+                                    </Border>
+                                    <TextBlock Text="MİKROFON" Style="{StaticResource FlowTitle}" />
+                                </StackPanel>
+                                <ComboBox x:Name="InputBox" Style="{StaticResource DarkCombo}" SelectionChanged="Device_Changed" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Grid.Column="1" Style="{StaticResource FlowArrow}" />
+
+                        <!-- 2. Pivot efekti -->
+                        <Border Grid.Column="2" Style="{StaticResource FlowNode}" BorderBrush="{DynamicResource AccentBrush}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <Border Style="{StaticResource FlowIcon}" Background="{DynamicResource AccentBrush}">
+                                        <TextBlock Text="&#xE9E9;" Style="{StaticResource FlowGlyph}" Foreground="White" />
+                                    </Border>
+                                    <TextBlock Text="PIVOT" Style="{StaticResource FlowTitle}" />
+                                </StackPanel>
+                                <TextBlock x:Name="EffectNameText" Text="—" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextBrush}" Margin="2,4,0,0" />
+                                <TextBlock Text="efekt" Style="{StaticResource MutedText}" FontSize="11" Margin="2,0,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Grid.Column="3" Style="{StaticResource FlowArrow}" />
+
+                        <!-- 3. Çıkış -->
+                        <Border Grid.Column="4" Style="{StaticResource FlowNode}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <Border Style="{StaticResource FlowIcon}">
+                                        <TextBlock Text="&#xE8D6;" Style="{StaticResource FlowGlyph}" />
+                                    </Border>
+                                    <TextBlock Text="ÇIKIŞ" Style="{StaticResource FlowTitle}" />
+                                </StackPanel>
+                                <ComboBox x:Name="OutputBox" Style="{StaticResource DarkCombo}" SelectionChanged="Device_Changed" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Grid.Column="5" Style="{StaticResource FlowArrow}" />
+
+                        <!-- 4. Oyun / Discord -->
+                        <Border Grid.Column="6" Style="{StaticResource FlowNode}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <Border Style="{StaticResource FlowIcon}">
+                                        <TextBlock Text="&#xE7FC;" Style="{StaticResource FlowGlyph}" />
+                                    </Border>
+                                    <TextBlock Text="OYUN" Style="{StaticResource FlowTitle}" />
+                                </StackPanel>
+                                <TextBlock Text="Discord / oyun" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"
+                                           Margin="2,4,0,0" />
+                                <TextBlock Text="mikrofon: CABLE Output" Style="{StaticResource MutedText}" FontSize="11" Margin="2,0,0,0"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Seviye göstergesi -->
+                    <Grid Margin="0,18,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                            <TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                       Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="Seviye" Style="{StaticResource MutedText}" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <UniformGrid x:Name="LevelMeter" Grid.Column="1" Rows="1" Height="14" />
+                    </Grid>
+
+                    <!-- Döngü uyarısı: mikrofon olarak CABLE seçilmiş -->
+                    <Border x:Name="LoopWarning" CornerRadius="8" Padding="12,10" Margin="0,14,0,0" Visibility="Collapsed"
+                            Background="#1FF59E0B" BorderBrush="#66F59E0B" BorderThickness="1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource IconFont}" FontSize="15" Foreground="#FBBF24"
+                                       VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Grid.Column="1" FontSize="13" TextWrapping="Wrap" Foreground="#FDE68A" VerticalAlignment="Center"
+                                       Text="Mikrofon olarak CABLE seçili. Bu bir döngü yapar ve senin sesin gitmez. Kendi mikrofonunu seç." />
+                            <Button Grid.Column="2" Content="Düzelt" Style="{StaticResource SecondaryButton}" Margin="12,0,0,0"
+                                    Click="FixLoop_Click" ToolTip="Gerçek mikrofonunu seçer" />
+                        </Grid>
+                    </Border>
+                    <TextBlock x:Name="ErrorText" FontSize="13" Margin="0,10,0,0" TextWrapping="Wrap"
+                               Foreground="{DynamicResource DangerBrush}" Visibility="Collapsed" />
+                </StackPanel>
+            </Border>
+
+            <!-- Efekt -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Efekt" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Bir ses seç. Konuşman anlaşılır kalır."
+                               Style="{StaticResource MutedText}" Margin="0,4,0,14" />
+
+                    <UniformGrid x:Name="PresetGrid" Columns="4">
+                        <Button Style="{StaticResource VoicePreset}" Tag="0,0" Click="Preset_Click" Margin="0,0,8,0">
+                            <StackPanel>
+                                <TextBlock Text="&#xE720;" Style="{StaticResource PresetGlyph}" />
+                                <TextBlock Text="Temiz" Style="{StaticResource PresetName}" />
+                                <TextBlock Text="Efekt yok" Style="{StaticResource PresetDesc}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource VoicePreset}" Tag="70,0" Click="Preset_Click" Margin="4,0,4,0">
+                            <StackPanel>
+                                <TextBlock Text="&#xEC05;" Style="{StaticResource PresetGlyph}" />
+                                <TextBlock Text="Telsiz" Style="{StaticResource PresetName}" />
+                                <TextBlock Text="Cızırtılı, bozuk" Style="{StaticResource PresetDesc}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource VoicePreset}" Tag="0,70" Click="Preset_Click" Margin="4,0,4,0">
+                            <StackPanel>
+                                <TextBlock Text="&#xE767;" Style="{StaticResource PresetGlyph}" />
+                                <TextBlock Text="Kalın ses" Style="{StaticResource PresetName}" />
+                                <TextBlock Text="Derin ve basli" Style="{StaticResource PresetDesc}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource VoicePreset}" Tag="60,100" Click="Preset_Click" Margin="8,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="&#xE945;" Style="{StaticResource PresetGlyph}" />
+                                <TextBlock Text="Canavar" Style="{StaticResource PresetName}" />
+                                <TextBlock Text="Kalın + cızırtılı" Style="{StaticResource PresetDesc}" />
+                            </StackPanel>
+                        </Button>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- Gelişmiş: efekt çubukları ve kendi sesini duyma -->
+            <Expander Style="{StaticResource Advanced}" Header="İnce ayar">
+                <StackPanel>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="30" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <Grid Margin="0,0,0,4">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xEC05;" FontFamily="{StaticResource IconFont}" FontSize="13" Width="22"
+                                               Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Cızırtı" FontSize="13" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock x:Name="CrackleText" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" />
+                            </Grid>
+                            <Slider x:Name="CrackleSlider" Style="{StaticResource DarkSlider}" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10"
+                                    ValueChanged="Effect_Changed" PreviewMouseUp="Effect_Release" />
+                            <TextBlock Text="Telsiz / bozuk mikrofon hissi. Sadece tiz sesler bozulur." Style="{StaticResource MutedText}" FontSize="11.5" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <Grid Margin="0,0,0,4">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" FontSize="13" Width="22"
+                                               Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Bas" FontSize="13" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock x:Name="BassText" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" />
+                            </Grid>
+                            <Slider x:Name="BassSlider" Style="{StaticResource DarkSlider}" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10"
+                                    ValueChanged="Effect_Changed" PreviewMouseUp="Effect_Release" />
+                            <TextBlock Text="Sesi kalınlaştırır (en fazla 5 yarım ton), basları güçlendirir." Style="{StaticResource MutedText}" FontSize="11.5" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Style="{StaticResource Divider}" Margin="0,16,0,12" />
+                    <Grid>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource SelectedBrush}">
+                                <TextBlock Text="&#xE7F6;" FontFamily="{StaticResource IconFont}" FontSize="15"
+                                           Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Kendi sesimi duy" FontSize="14" Foreground="{DynamicResource TextBrush}" />
+                                <TextBlock Text="Efektli sesini kulaklığından da duyarsın (denemek için)." Style="{StaticResource MutedText}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+                        <CheckBox x:Name="MonitorBox" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" Click="Monitor_Click" />
+                    </Grid>
+
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+
+
+        <!-- ===== Seslendir (TTS) ===== -->
+        <StackPanel x:Name="TtsPanel" Visibility="Collapsed">
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Seslendir" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Yaz ve Enter'a bas. Ses, ses değiştiricinin çıkışına (CABLE Input) gider; takım arkadaşların duyar."
+                               Style="{StaticResource MutedText}" Margin="0,4,0,14" />
+                    <TextBox x:Name="TtsBox" Style="{StaticResource TextArea}" MinHeight="70" Tag="Seslendirilecek metni yaz…"
+                             KeyDown="TtsBox_KeyDown" />
+
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Konuşan ses" Style="{StaticResource Label}" />
+                            <ComboBox x:Name="VoiceBox" Style="{StaticResource DarkCombo}" SelectionChanged="TtsVoice_Changed" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <Grid>
+                                <TextBlock Text="Hız" Style="{StaticResource Label}" />
+                                <TextBlock x:Name="RateText" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" />
+                            </Grid>
+                            <Slider x:Name="RateSlider" Style="{StaticResource DarkSlider}" Minimum="-10" Maximum="10" SmallChange="1"
+                                    LargeChange="2" IsSnapToTickEnabled="True" TickFrequency="1" Margin="0,8,0,0"
+                                    ValueChanged="Rate_Changed" PreviewMouseUp="Effect_Release" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="Komik sesler" Style="{StaticResource Label}" Margin="0,18,0,8" />
+                    <ItemsControl x:Name="FxList">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="4" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource VoicePreset}" Tag="{Binding Id}" Margin="0,0,8,8" Click="Fx_Click"
+                                        ToolTip="Seçince bir örnek seslendirilir">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Glyph}" Style="{StaticResource PresetGlyph}" />
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource PresetName}" />
+                                        <TextBlock Text="{Binding Desc}" Style="{StaticResource PresetDesc}" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Grid Margin="0,8,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="SpeakButton" Content="Seslendir" Style="{StaticResource AccentButton}" FontSize="14" Padding="22,9" Click="Speak_Click" />
+                            <Button Content="Durdur" Style="{StaticResource SecondaryButton}" Margin="10,0,0,0" Click="StopTts_Click" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock Text="Kulaklıktan da duy" FontSize="13" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <CheckBox x:Name="HearBox" Style="{StaticResource ToggleSwitch}" Click="Hear_Click" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock x:Name="TtsStatus" Style="{StaticResource MutedText}" Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Son seslendirilenler" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+                    <TextBlock x:Name="HistoryEmpty" Text="Henüz yok. Tıklayınca tekrar seslendirilir." Style="{StaticResource MutedText}" />
+                    <ItemsControl x:Name="HistoryList">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" MaxWidth="320"
+                                        Click="History_Click" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- ===== Yardım ===== -->
+        <StackPanel x:Name="HelpPanel" Visibility="Collapsed">
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="1. VB-Cable kurulumu (bir kez)" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Step}" Text="• Aşağıdaki düğmeyle VB-Cable sayfasını aç, &quot;Download&quot; ile zip dosyasını indir." />
+                    <TextBlock Style="{StaticResource Step}" Text="• Zip'i bir klasöre çıkar. VBCABLE_Setup_x64.exe'ye sağ tıkla → Yönetici olarak çalıştır → &quot;Install Driver&quot;." />
+                    <TextBlock Style="{StaticResource Step}" Text="• Bilgisayarı yeniden başlat." />
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button Content="VB-Cable sayfasını aç" Style="{StaticResource SecondaryButton}" Click="OpenCable_Click" />
+                        <TextBlock x:Name="CableStatus" FontSize="13" Margin="12,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="2. Bağlantı" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Step}" Text="• Pivot'ta: Mikrofon = kendi mikrofonun, Çıkış = CABLE Input." />
+                    <TextBlock Style="{StaticResource Step}" Text="• Oyunda ve Discord'da: Mikrofon (giriş aygıtı) = CABLE Output." />
+                    <TextBlock Style="{StaticResource Step}" Text="• Zincir: mikrofonun → Pivot (efekt) → CABLE → oyun / Discord." />
+                    <TextBlock Style="{StaticResource Step}" Text="• Ses değiştirici kapalıyken CABLE'a ses gitmez; oyunda konuşmak için açık olmalı (efektler 0 olursa sesin temiz gider)." />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Sorun giderme" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Step}" Text="• Kimse duymuyor: oyunun/Discord'un mikrofonu CABLE Output mu? Ses değiştirici açık mı? Seviye çubuğu konuşunca doluyor mu?" />
+                    <TextBlock Style="{StaticResource Step}" Text="• Seviye çubuğu hiç dolmuyor: Mikrofon listesinden doğru mikrofonu seç; Windows Gizlilik → Mikrofon izni açık olmalı." />
+                    <TextBlock Style="{StaticResource Step}" Text="• Ses gecikmeli: &quot;Kendi sesimi duy&quot;u kapat; o sadece deneme içindir." />
+                    <TextBlock Style="{StaticResource Step}" Text="• Kısayol oyunda çalışmıyor: Valorant açıkken kısayollar bilerek kapalıdır, tuş oyuna gider. Ses değiştiriciyi oyuna girmeden aç." />
+                    <TextBlock Style="{StaticResource Step}" Text="• Türkçe ses yok: Windows Ayarları → Saat ve dil → Konuşma → Ses ekle → Türkçe." />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

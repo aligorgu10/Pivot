@@ -1,0 +1,26 @@
+<Window x:Class="GameBooster.Views.ConfirmResolutionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Çözünürlüğü koru?"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterScreen" Topmost="True"
+        FontFamily="Segoe UI">
+    <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5"
+            CornerRadius="12" Padding="28,24" Width="420">
+        <StackPanel>
+            <TextBlock Text="Bu çözünürlüğü korumak istiyor musun?" FontSize="17" FontWeight="SemiBold"
+                       TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}" />
+            <TextBlock x:Name="ModeText" FontSize="15" FontWeight="SemiBold" Margin="0,10,0,0"
+                       Foreground="{DynamicResource AccentBrush}" />
+            <TextBlock x:Name="CountdownText" Style="{StaticResource MutedText}" Margin="0,6,0,22" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <!-- Esc tuşu = Geri al. Enter bilerek "Koru" yapılmadı: ekran kararırsa yanlışlıkla onaylanmasın. -->
+                <Button Content="Geri al" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0"
+                        IsCancel="True" Click="Revert_Click" />
+                <Button Content="Koru" Style="{StaticResource AccentButton}" Padding="26,9" FontSize="14"
+                        Click="Keep_Click" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

@@ -1,0 +1,165 @@
+﻿<UserControl x:Class="GameBooster.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="RowTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+        <Style x:Key="RowBorder" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+            <Setter Property="Padding" Value="0,12" />
+        </Style>
+        <Style x:Key="RowIcon" TargetType="Border">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+        </Style>
+        <Style x:Key="RowGlyph" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <TextBlock Text="Ayarlar" Style="{StaticResource PageTitle}" />
+        <TextBlock Text="Pivot'un nasıl çalışacağını seç." Style="{StaticResource PageSubtitle}" />
+
+        <!-- ===== Genel (en önemli 3 ayar) ===== -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <Grid Margin="0,0,0,12">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource RowIcon}">
+                            <TextBlock Text="&#xE7E8;" Style="{StaticResource RowGlyph}" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Windows açılınca başlat" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Bilgisayar açılınca Pivot hazır olur." Style="{StaticResource MutedText}" FontSize="12" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                    <CheckBox x:Name="AutostartBox" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" Click="Autostart_Click" />
+                </Grid>
+                <Border Style="{StaticResource RowBorder}">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource RowIcon}">
+                                <TextBlock Text="&#xE921;" Style="{StaticResource RowGlyph}" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Kapatınca saatin yanında çalışsın" Style="{StaticResource RowTitle}" />
+                                <TextBlock Text="X'e basınca kapanmaz. Tamamen kapatmak için simgeye sağ tık → Çıkış."
+                                           Style="{StaticResource MutedText}" FontSize="12" Margin="0,2,60,0" />
+                            </StackPanel>
+                        </StackPanel>
+                        <CheckBox x:Name="TrayBox" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" Click="Tray_Click" />
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource RowBorder}" Padding="0,12,0,0">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource RowIcon}">
+                                <TextBlock Text="&#xE767;" Style="{StaticResource RowGlyph}" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Uygulama sesleri" Style="{StaticResource RowTitle}" />
+                                <TextBlock Text="Düğmelere basınca kısa bir ses çıkar." Style="{StaticResource MutedText}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+                        <CheckBox x:Name="SoundsBox" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" Click="Sounds_Click" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- ===== Kısayollar ===== -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Kısayol tuşları" Style="{StaticResource SectionTitle}" />
+                <TextBlock Style="{StaticResource MutedText}" FontSize="12" Margin="0,4,0,8"
+                           Text="Değiştirmek için tuşa tıkla, sonra yeni tuşa bas." />
+                <ItemsControl x:Name="HotkeyList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource RowBorder}" Padding="0,10">
+                                <Grid>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Title}" Style="{StaticResource RowTitle}" />
+                                        <TextBlock Text="{Binding Note}" Margin="10,0,0,0" FontSize="12" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource WarningBrush}" />
+                                    </StackPanel>
+                                    <Button Content="{Binding Keys}" Tag="{Binding Id}" Style="{StaticResource SecondaryButton}"
+                                            MinWidth="110" HorizontalAlignment="Right" Click="Hotkey_Click"
+                                            PreviewKeyDown="Hotkey_KeyDown" LostKeyboardFocus="Hotkey_LostFocus" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- ===== Gelişmiş ===== -->
+        <Expander Style="{StaticResource Advanced}" Header="Diğer ayarlar">
+            <StackPanel>
+                <Border Style="{StaticResource RowBorder}" BorderThickness="0" Padding="0,4,0,12">
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="Windows ile başlarken gizli aç" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Pencere açılmaz, sadece saatin yanındaki simge görünür." Style="{StaticResource MutedText}" FontSize="12" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <CheckBox x:Name="StartHiddenBox" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" Click="StartHidden_Click" />
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource RowBorder}">
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="Her zaman üstte" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Pencere diğer pencerelerin üstünde durur." Style="{StaticResource MutedText}" FontSize="12" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <CheckBox x:Name="TopmostBox" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" Click="Topmost_Click" />
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource RowBorder}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="56" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Ses seviyesi" Style="{StaticResource RowTitle}" VerticalAlignment="Center" Margin="0,0,20,0" />
+                        <Slider x:Name="VolumeSlider" Grid.Column="1" Style="{StaticResource DarkSlider}" Minimum="0" Maximum="100"
+                                VerticalAlignment="Center" MaxWidth="360" HorizontalAlignment="Stretch"
+                                ValueChanged="Volume_Changed" PreviewMouseUp="Volume_Release" />
+                        <TextBlock x:Name="VolumeText" Grid.Column="2" FontSize="13" VerticalAlignment="Center" TextAlignment="Right"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="16,0,0,0">
+                            <Button Content="Tık" Style="{StaticResource SecondaryButton}" Uid="nosound" Tag="click" Click="TestSound_Click" />
+                            <Button Content="Açma" Style="{StaticResource SecondaryButton}" Uid="nosound" Tag="on" Margin="6,0,0,0" Click="TestSound_Click" />
+                            <Button Content="Kapama" Style="{StaticResource SecondaryButton}" Uid="nosound" Tag="off" Margin="6,0,0,0" Click="TestSound_Click" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource RowBorder}" Padding="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Hakkında" Style="{StaticResource RowTitle}" />
+                        <TextBlock x:Name="VersionText" Style="{StaticResource MutedText}" FontSize="12" Margin="0,4,0,0" />
+                        <TextBlock Style="{StaticResource MutedText}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"
+                                   Text="Pivot hiçbir oyunun içine müdahale etmez. Sadece Windows ve ekran kartı ayarlarını değiştirir." />
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <Button Content="Ayar klasörünü aç" Style="{StaticResource SecondaryButton}" Click="OpenFolder_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Expander>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,510 @@
+﻿<UserControl x:Class="GameBooster.Views.ColorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:GameBooster.Views">
+    <UserControl.Resources>
+        <!-- Kaydırma çubuğunun üstündeki etiket ve değer -->
+        <Style x:Key="SliderLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="SliderIcon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="ValuePill" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource InsetBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="MinWidth" Value="58" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style x:Key="ValueText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="StatLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
+        <Style x:Key="StatValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,1,0,0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+        <!-- Önizleme üstündeki "ÖNCE / SONRA" etiketi -->
+        <Style x:Key="PreviewTag" TargetType="Border">
+            <Setter Property="Background" Value="#A6101218" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="9,4" />
+            <Setter Property="Margin" Value="12" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+        </Style>
+
+        <Style x:Key="ColorTile" TargetType="Button" BasedOn="{StaticResource ProfileTile}">
+            <Setter Property="Width" Value="236" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{DynamicResource InsetBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1.5" CornerRadius="12" Padding="8">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource SuccessBrush}" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Renk sıcaklığı çubuğu: sıcak (turuncu) → soğuk (mavi) renk geçişli -->
+        <Style x:Key="TemperatureSlider" TargetType="Slider" BasedOn="{StaticResource DarkSlider}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid>
+                            <Border Height="4" CornerRadius="2" VerticalAlignment="Center">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#FF9A3C" Offset="0" />
+                                        <GradientStop Color="#FFE2B8" Offset="0.4" />
+                                        <GradientStop Color="#F4F6FA" Offset="0.58" />
+                                        <GradientStop Color="#9CC2FF" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Style="{StaticResource SliderRepeat}" Background="Transparent" Command="Slider.DecreaseLarge" />
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Style="{StaticResource SliderRepeat}" Background="Transparent" Command="Slider.IncreaseLarge" />
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Ellipse x:Name="Knob" Width="16" Height="16" Fill="White"
+                                                         Stroke="{DynamicResource CardBrush}" StrokeThickness="2" />
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource AccentHoverBrush}" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- ===== Başlık ===== -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Görüntü" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="Görüntüyü ayarla, sonucu önizlemede anında gör. Oyunlara dokunulmaz."
+                           Style="{StaticResource PageSubtitle}" />
+            </StackPanel>
+            <!-- Filtre aç/kapa (F9) -->
+            <local:PowerCard x:Name="FilterPower" Grid.Column="1" Click="FilterPower_Click" VerticalAlignment="Top"
+                             Margin="16,6,0,0" MinWidth="270" />
+        </Grid>
+
+                <!-- Uyarı -->
+                <Border x:Name="WarningBox" CornerRadius="8" Padding="12,10" Margin="0,0,0,16" Visibility="Collapsed"
+                        Background="#1FF59E0B" BorderBrush="#66F59E0B" BorderThickness="1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource IconFont}" FontSize="15" Foreground="#FBBF24"
+                                   VerticalAlignment="Top" Margin="0,1,10,0" />
+                        <TextBlock x:Name="WarningText" Grid.Column="1" FontSize="13" TextWrapping="Wrap" Foreground="#FDE68A"
+                                   VerticalAlignment="Center" />
+                        <StackPanel x:Name="UnlockPanel" Grid.Column="2" Margin="12,0,0,0" Visibility="Collapsed">
+                            <Button Content="Sınırı kaldır" Style="{StaticResource SecondaryButton}" Click="Unlock_Click"
+                                    ToolTip="Windows'un renk eğrisi sınırını kaldırır. Bir kez yönetici izni ister; gerekirse bilgisayarı yeniden başlat." />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+        <!-- ===== Gelişmiş: önizleme + ayarlar ===== -->
+        <Expander Style="{StaticResource Advanced}" Header="Kendi ayarını yap">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="26" />
+                        <ColumnDefinition Width="270" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Sol: önce / sonra önizlemesi -->
+                    <StackPanel>
+                        <Grid x:Name="PreviewHost" Cursor="SizeWE" SizeChanged="PreviewHost_SizeChanged"
+                              MouseLeftButtonDown="Preview_MouseDown" MouseMove="Preview_MouseMove"
+                              MouseLeftButtonUp="Preview_MouseUp" Background="Transparent">
+                            <!-- Sonra (bütün resim) -->
+                            <Border x:Name="AfterLayer" CornerRadius="10">
+                                <Border.Background>
+                                    <ImageBrush x:Name="AfterBrush" Stretch="UniformToFill" />
+                                </Border.Background>
+                            </Border>
+                            <!-- Önce (soldan ayırıcıya kadar) -->
+                            <Border x:Name="BeforeLayer" CornerRadius="10">
+                                <Border.Background>
+                                    <ImageBrush x:Name="BeforeBrush" Stretch="UniformToFill" />
+                                </Border.Background>
+                            </Border>
+                            <Border CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource CardBorderBrush}"
+                                    IsHitTestVisible="False" />
+
+                            <Border Style="{StaticResource PreviewTag}" HorizontalAlignment="Left">
+                                <TextBlock Text="ÖNCE" FontSize="10" FontWeight="Bold" Foreground="White" />
+                            </Border>
+                            <Border Style="{StaticResource PreviewTag}" HorizontalAlignment="Right">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="SONRA" FontSize="10" FontWeight="Bold" Foreground="White" Margin="6,0,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Ayırıcı çizgi ve tutamak -->
+                            <Canvas IsHitTestVisible="False">
+                                <Grid x:Name="Divider">
+                                    <Rectangle x:Name="DividerLine" Width="2" Fill="White" HorizontalAlignment="Center" />
+                                    <Border Width="34" Height="34" CornerRadius="17" Background="White" VerticalAlignment="Center"
+                                            HorizontalAlignment="Center">
+                                        <Border.Effect>
+                                            <DropShadowEffect BlurRadius="10" ShadowDepth="1" Opacity="0.45" />
+                                        </Border.Effect>
+                                        <TextBlock Text="&#xE8AB;" FontFamily="{StaticResource IconFont}" FontSize="14" Foreground="#1B1D24"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                </Grid>
+                            </Canvas>
+                        </Grid>
+                        <Grid Margin="2,10,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE7B3;" FontFamily="{StaticResource IconFont}" FontSize="12"
+                                           Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="Sürükle: önce / sonra" Style="{StaticResource MutedText}" FontSize="12"
+                                           Margin="8,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="İpucu: karanlık karelerden kaçını görebiliyorsun?" Style="{StaticResource MutedText}" FontSize="12"
+                                       HorizontalAlignment="Right" FontStyle="Italic" />
+                        </Grid>
+
+                        <!-- Etki: ton eğrisi + sayılarla değişim -->
+                        <Grid Margin="0,16,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Background="{DynamicResource InsetBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
+                                    BorderThickness="1" CornerRadius="10" Padding="12,10">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,8">
+                                        <TextBlock Text="TON EĞRİSİ" FontSize="10" FontWeight="Bold"
+                                                   Foreground="{DynamicResource TextMutedBrush}" />
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Rectangle Width="10" Height="2" Fill="#80FFFFFF" VerticalAlignment="Center" />
+                                            <TextBlock Text="Önce" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" Margin="4,0,8,0" />
+                                            <Rectangle Width="10" Height="2" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Text="Sonra" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" Margin="4,0,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Canvas x:Name="CurveCanvas" Width="196" Height="118" ClipToBounds="True" />
+                                    <Grid Margin="0,4,0,0">
+                                        <TextBlock Text="Koyu" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock Text="Açık" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <UniformGrid Grid.Column="2" Columns="2" Rows="2">
+                                <Border Background="{DynamicResource InsetBrush}" CornerRadius="10" Padding="12,9" Margin="0,0,6,6">
+                                    <StackPanel>
+                                        <TextBlock Text="GÖLGELER" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock x:Name="ShadowStat" Text="—" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                        <TextBlock x:Name="ShadowNote" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="{DynamicResource InsetBrush}" CornerRadius="10" Padding="12,9" Margin="6,0,0,6">
+                                    <StackPanel>
+                                        <TextBlock Text="PARLAK ALANLAR" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock x:Name="HighlightStat" Text="—" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                        <TextBlock x:Name="HighlightNote" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="{DynamicResource InsetBrush}" CornerRadius="10" Padding="12,9" Margin="0,6,6,0">
+                                    <StackPanel>
+                                        <TextBlock Text="RENK DOYGUNLUĞU" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock x:Name="SaturationStat" Text="—" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                        <TextBlock x:Name="SaturationNote" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="{DynamicResource InsetBrush}" CornerRadius="10" Padding="12,9" Margin="6,6,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="MAVİ IŞIK" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock x:Name="BlueStat" Text="—" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                        <TextBlock x:Name="BlueNote" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Sağ: ayar çubukları -->
+                    <StackPanel Grid.Column="2">
+                        <Grid Margin="0,0,0,14">
+                            <TextBlock Text="Ayarlar" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                            <Button Style="{StaticResource SecondaryButton}" Click="Reset_Click" HorizontalAlignment="Right"
+                                    Padding="10,5" ToolTip="Bütün değerleri NVIDIA fabrika ayarlarına döndürür">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE777;" FontFamily="{StaticResource IconFont}" FontSize="11" VerticalAlignment="Center" />
+                                    <TextBlock Text="Sıfırla" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <StackPanel Margin="0,0,0,14">
+                            <Grid Margin="0,0,0,4">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE790;" Style="{StaticResource SliderIcon}" />
+                                    <TextBlock Text="Renk canlılığı" Style="{StaticResource SliderLabel}" />
+                                </StackPanel>
+                                <Border Style="{StaticResource ValuePill}">
+                                    <TextBlock x:Name="VibranceValue" Style="{StaticResource ValueText}" />
+                                </Border>
+                            </Grid>
+                            <Slider x:Name="VibranceSlider" Style="{StaticResource DarkSlider}"
+                                    Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" IsSnapToTickEnabled="True" TickFrequency="1"
+                                    ValueChanged="Slider_ValueChanged" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,0,14">
+                            <Grid Margin="0,0,0,4">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE706;" Style="{StaticResource SliderIcon}" />
+                                    <TextBlock Text="Parlaklık" Style="{StaticResource SliderLabel}" />
+                                </StackPanel>
+                                <Border Style="{StaticResource ValuePill}">
+                                    <TextBlock x:Name="BrightnessValue" Style="{StaticResource ValueText}" />
+                                </Border>
+                            </Grid>
+                            <Slider x:Name="BrightnessSlider" Style="{StaticResource DarkSlider}"
+                                    Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" IsSnapToTickEnabled="True" TickFrequency="1"
+                                    ValueChanged="Slider_ValueChanged" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,0,14">
+                            <Grid Margin="0,0,0,4">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE793;" Style="{StaticResource SliderIcon}" />
+                                    <TextBlock Text="Kontrast" Style="{StaticResource SliderLabel}" />
+                                </StackPanel>
+                                <Border Style="{StaticResource ValuePill}">
+                                    <TextBlock x:Name="ContrastValue" Style="{StaticResource ValueText}" />
+                                </Border>
+                            </Grid>
+                            <Slider x:Name="ContrastSlider" Style="{StaticResource DarkSlider}"
+                                    Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" IsSnapToTickEnabled="True" TickFrequency="1"
+                                    ValueChanged="Slider_ValueChanged" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,0,14">
+                            <Grid Margin="0,0,0,4">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE9D9;" Style="{StaticResource SliderIcon}" />
+                                    <TextBlock Text="Gamma" Style="{StaticResource SliderLabel}" />
+                                </StackPanel>
+                                <Border Style="{StaticResource ValuePill}">
+                                    <TextBlock x:Name="GammaValue" Style="{StaticResource ValueText}" />
+                                </Border>
+                            </Grid>
+                            <Slider x:Name="GammaSlider" Style="{StaticResource DarkSlider}"
+                                    Minimum="0.3" Maximum="2.8" SmallChange="0.01" LargeChange="0.1" IsSnapToTickEnabled="True"
+                                    TickFrequency="0.01" ValueChanged="Slider_ValueChanged" />
+                        </StackPanel>
+
+                        <StackPanel>
+                            <Grid Margin="0,0,0,4">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE9CA;" Style="{StaticResource SliderIcon}" />
+                                    <TextBlock Text="Renk sıcaklığı" Style="{StaticResource SliderLabel}" />
+                                </StackPanel>
+                                <Border Style="{StaticResource ValuePill}">
+                                    <TextBlock x:Name="TemperatureValue" Style="{StaticResource ValueText}" />
+                                </Border>
+                            </Grid>
+                            <Slider x:Name="TemperatureSlider" Style="{StaticResource TemperatureSlider}"
+                                    Minimum="3000" Maximum="9000" SmallChange="100" LargeChange="500" IsSnapToTickEnabled="True"
+                                    TickFrequency="100" ValueChanged="Slider_ValueChanged" />
+                            <Grid Margin="0,2,0,0">
+                                <TextBlock Text="Sıcak" Style="{StaticResource StatLabel}" />
+                                <TextBlock Text="Soğuk" Style="{StaticResource StatLabel}" HorizontalAlignment="Right" />
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Alt şerit: uygulanan ayar, NVIDIA bilgisi, kaydet -->
+                <Border Height="1" Background="{DynamicResource CardBorderBrush}" Margin="0,18,0,16" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="38" Height="38" CornerRadius="10" Background="{DynamicResource SelectedBrush}">
+                        <TextBlock Text="&#xE790;" FontFamily="{StaticResource IconFont}" FontSize="17"
+                                   Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                        <TextBlock Text="UYGULANAN AYAR" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" />
+                        <TextBlock x:Name="AppliedText" Text="—" FontSize="15" FontWeight="SemiBold" Margin="0,1,0,0"
+                                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextBrush}" />
+                        <TextBlock x:Name="NvidiaText" Style="{StaticResource MutedText}" FontSize="11" Margin="0,2,0,0"
+                                   TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                    </StackPanel>
+                    <TextBox x:Name="NameBox" Grid.Column="2" Width="190" Height="36" Style="{StaticResource InputBox}"
+                             Tag="Ad (ör. Gece)" VerticalAlignment="Center" />
+                    <Button Grid.Column="3" Style="{StaticResource AccentButton}" Padding="16,0" Height="36" FontSize="13"
+                            Margin="10,0,0,0" VerticalAlignment="Center" Click="Save_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE74E;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" />
+                            <TextBlock Text="Kaydet" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+            </StackPanel>
+        </Expander>
+
+
+        <!-- ===== Hazır ayarlar ===== -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <StackPanel Margin="0,0,0,16">
+                    <TextBlock Text="Hazır Ayarlar" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Birine tıkla, hemen uygulanır."
+                               Style="{StaticResource MutedText}" FontSize="12" Margin="0,2,0,0" />
+                </StackPanel>
+                <ItemsControl x:Name="ProfileList">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,0,12,12">
+                                <Button Style="{StaticResource ColorTile}" Click="Profile_Click">
+                                    <StackPanel>
+                                        <!-- Küçük önizleme -->
+                                        <Border Height="118" CornerRadius="8">
+                                            <Border.Background>
+                                                <ImageBrush ImageSource="{Binding Thumbnail}" Stretch="UniformToFill" />
+                                            </Border.Background>
+                                        </Border>
+
+                                        <StackPanel Orientation="Horizontal" Margin="6,12,6,0">
+                                            <Border Width="32" Height="32" CornerRadius="8" Background="{DynamicResource SelectedBrush}">
+                                                <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource IconFont}" FontSize="15"
+                                                           Foreground="{DynamicResource AccentBrush}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center" MaxWidth="150">
+                                                <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextBrush}" />
+                                                <TextBlock Text="{Binding Description}" FontSize="11" Margin="0,1,0,0"
+                                                           TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextMutedBrush}" />
+                                            </StackPanel>
+                                        </StackPanel>
+
+                                        <Border Height="1" Background="{DynamicResource CardBorderBrush}" Margin="6,12,6,10" />
+
+                                        <UniformGrid Columns="3" Margin="6,0,6,4">
+                                            <StackPanel Margin="0,0,0,8">
+                                                <TextBlock Text="Canlılık" Style="{StaticResource StatLabel}" />
+                                                <TextBlock Text="{Binding VibranceText}" Style="{StaticResource StatValue}" />
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,0,8">
+                                                <TextBlock Text="Parlaklık" Style="{StaticResource StatLabel}" />
+                                                <TextBlock Text="{Binding BrightnessText}" Style="{StaticResource StatValue}" />
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,0,8">
+                                                <TextBlock Text="Kontrast" Style="{StaticResource StatLabel}" />
+                                                <TextBlock Text="{Binding ContrastText}" Style="{StaticResource StatValue}" />
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock Text="Gamma" Style="{StaticResource StatLabel}" />
+                                                <TextBlock Text="{Binding GammaText}" Style="{StaticResource StatValue}" />
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock Text="Sıcaklık" Style="{StaticResource StatLabel}" />
+                                                <TextBlock Text="{Binding TemperatureText}" Style="{StaticResource StatValue}" />
+                                            </StackPanel>
+                                        </UniformGrid>
+                                    </StackPanel>
+                                </Button>
+
+                                <!-- Seçili işareti -->
+                                <Border Height="22" CornerRadius="11" Background="{DynamicResource SuccessBrush}" Padding="8,0"
+                                        HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,16,16,0" IsHitTestVisible="False"
+                                        Visibility="{Binding IsActive, Converter={StaticResource BoolToVis}}">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="9" Foreground="#0F1115"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Text="AKTİF" FontSize="10" FontWeight="Bold" Foreground="#0F1115" Margin="5,0,0,0"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                                <!-- Sil (sadece kendi kaydettiklerinde) -->
+                                <Button Style="{StaticResource IconButton}" Content="&#xE74D;" ToolTip="Sil"
+                                        HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,10"
+                                        Visibility="{Binding CanDelete, Converter={StaticResource BoolToVis}}"
+                                        Click="Delete_Click" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>
