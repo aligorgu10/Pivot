@@ -13,8 +13,52 @@ public partial class AppearanceView : UserControl
     {
         InitializeComponent();
         foreach (var t in ThemeService.Themes)
-            (t.Dark ? DarkPanel : LightPanel).Children.Add(MakeCard(t));
+            (t.Winter ? WinterPanel : t.Dark ? DarkPanel : LightPanel).Children.Add(MakeCard(t));
         Refresh();
+
+        var g = SettingsService.Current.General;
+        _loading = true;
+        SnowBox.IsChecked = g.Snow;
+        (g.SnowAmount switch { 1 => Amount1, 3 => Amount3, _ => Amount2 }).IsChecked = true;
+        _loading = false;
+        AmountRow.IsEnabled = g.Snow;
+        AmountRow.Opacity = g.Snow ? 1 : 0.45;
+#pragma warning disable CS0162
+        if (SnowLayer.Forced)
+        {
+            // Zorunlu kar: aç/kapa düğmesi gizli, yoğunluk her zaman seçilebilir
+            SnowBox.Visibility = Visibility.Collapsed;
+            AmountRow.IsEnabled = true;
+            AmountRow.Opacity = 1;
+        }
+#pragma warning restore CS0162
+    }
+
+    private bool _loading;
+
+    private static void ApplySnow()
+    {
+        SettingsService.Save();
+        foreach (Window w in Application.Current.Windows)
+            if (w is MainWindow mw) mw.Snow.Update();
+    }
+
+    private void SetSnow(bool on)
+    {
+        SettingsService.Current.General.Snow = on;
+        SnowBox.IsChecked = on;
+        AmountRow.IsEnabled = on;
+        AmountRow.Opacity = on ? 1 : 0.45;
+        ApplySnow();
+    }
+
+    private void Snow_Click(object sender, RoutedEventArgs e) => SetSnow(SnowBox.IsChecked == true);
+
+    private void Amount_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_loading || sender is not RadioButton { Tag: string tag }) return;
+        SettingsService.Current.General.SnowAmount = int.Parse(tag);
+        ApplySnow();
     }
 
     /// <summary>Temanın küçük önizlemesi: yan menü, sayfa, kart ve vurgu renginde bir düğme.</summary>
@@ -78,6 +122,7 @@ public partial class AppearanceView : UserControl
             SettingsService.Save();
             ThemeService.Apply(t.Key);
             Refresh();
+            if (t.Winter && !SettingsService.Current.General.Snow) SetSnow(true);
         };
         card.MouseEnter += (_, _) => { if (ThemeService.Current.Key != t.Key) card.SetResourceReference(Border.BorderBrushProperty, "TextDimBrush"); };
         card.MouseLeave += (_, _) => Refresh();

@@ -70,6 +70,10 @@ public class GeneralSettings
 
     /// <summary>Tema anahtarı (ThemeService.Themes).</summary>
     public string Theme { get; set; } = "purple";
+    /// <summary>Pivot penceresinde kar yağışı (sadece kendi penceremizde).</summary>
+    public bool Snow { get; set; }
+    /// <summary>Kar yoğunluğu: 1 az, 2 orta, 3 çok.</summary>
+    public int SnowAmount { get; set; } = 2;
     /// <summary>Windows açılınca başla (HKCU Run kaydı).</summary>
     public bool Autostart { get; set; }
     /// <summary>Pencere kapatılınca programı kapatma, saatin yanına (tepsiye) küçült.</summary>

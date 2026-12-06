@@ -5,6 +5,41 @@
         <TextBlock Text="Görünüm" Style="{StaticResource PageTitle}" />
         <TextBlock Text="Uygulamanın renkleri. Tema anında uygulanır." Style="{StaticResource PageSubtitle}" />
 
+        <!-- Kış ve yılbaşı: temalar + kar yağışı -->
+        <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+            <StackPanel>
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="38" Height="38" CornerRadius="10" Background="{DynamicResource AccentSoftBrush}">
+                            <TextBlock Text="❄" FontSize="20" Foreground="{DynamicResource AccentBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Kar yağışı" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TitleBrush}" />
+                            <TextBlock Text="Pivot penceresinde kar yağar. Sadece bu pencerede; oyunlara hiçbir şey çizilmez."
+                                       Style="{StaticResource MutedText}" FontSize="12" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                    <CheckBox x:Name="SnowBox" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right"
+                              VerticalAlignment="Center" Click="Snow_Click" />
+                </Grid>
+                <StackPanel x:Name="AmountRow" Orientation="Horizontal" Margin="50,12,0,0">
+                    <TextBlock Text="Yoğunluk" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <Border Style="{StaticResource SegmentBar}">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="Amount1" Content="Az" Style="{StaticResource SegmentButton}" GroupName="SnowAmt" Tag="1" Checked="Amount_Checked" />
+                            <RadioButton x:Name="Amount2" Content="Orta" Style="{StaticResource SegmentButton}" GroupName="SnowAmt" Tag="2" Checked="Amount_Checked" />
+                            <RadioButton x:Name="Amount3" Content="Çok" Style="{StaticResource SegmentButton}" GroupName="SnowAmt" Tag="3" Checked="Amount_Checked" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <TextBlock Text="Kış ve yılbaşı temaları" Style="{StaticResource SectionTitle}" Margin="0,18,0,0" />
+                <TextBlock Text="Kış havasına uygun renkler." Style="{StaticResource MutedText}"
+                           FontSize="12" Margin="0,2,0,0" />
+                <WrapPanel x:Name="WinterPanel" Margin="0,14,0,0" />
+            </StackPanel>
+        </Border>
+
         <Border Style="{StaticResource Card}">
             <StackPanel>
                 <TextBlock Text="Koyu temalar" Style="{StaticResource SectionTitle}" />

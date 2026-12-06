@@ -11,7 +11,7 @@ namespace GameBooster.Services;
 public static class ThemeService
 {
     public sealed record Theme(string Key, string Name, bool Dark, string Accent, string AccentHi, string AccentText, double Tint,
-        Dictionary<string, string>? Override = null);
+        Dictionary<string, string>? Override = null, bool Winter = false);
 
     // Renk rolleri: SIDE yan menü, BG sayfa zemini, PANEL kart, PANEL2 kartın içindeki çukur alanlar,
     // HOVER/HOVER2 üstüne gelince, BORDER kenar, FG/MUTED/DIM/TITLE yazılar.
@@ -52,6 +52,23 @@ public static class ThemeService
             ["HOVER"] = "#19191a", ["HOVER2"] = "#262628", ["BORDER"] = "#212123", ["SIDE_HOVER"] = "#101011",
             ["THUMB"] = "#2b2b2d", ["TRACK"] = "#2e2e31",
         }),
+        // Kış temaları (Görünüm'de ayrı bölüm; seçilince kar yağışı kendiliğinden açılır)
+        new("winter", "Kış", true, "#8fd3ff", "#b0e0ff", "#04131f", 0.08, new()
+        {
+            ["SIDE"] = "#0f1824", ["BG"] = "#121c29", ["PANEL"] = "#192536", ["PANEL2"] = "#131e2c",
+            ["HOVER"] = "#1f2d40", ["HOVER2"] = "#2a3b52", ["BORDER"] = "#24344a", ["SIDE_HOVER"] = "#16212f",
+            ["THUMB"] = "#33455d", ["TRACK"] = "#3a4d66", ["FG"] = "#e6f0fa", ["MUTED"] = "#a5b6c8", ["DIM"] = "#71849a",
+        }, Winter: true),
+        new("newyear", "Yılbaşı", true, "#ef3b4a", "#ff5c69", "#ffffff", 0.03, new()
+        {
+            ["SIDE"] = "#0d1f16", ["SIDE_HOVER"] = "#14291e", ["BG"] = "#1c1a1b", ["PANEL"] = "#262223",
+            ["PANEL2"] = "#1f1c1d", ["BORDER"] = "#3a2f2a", ["HOVER"] = "#2f2a2a", ["HOVER2"] = "#3d3433",
+            ["WARN"] = "#f2c14e",
+        }, Winter: true),
+        new("frost", "Buz (açık)", false, "#2a86c9", "#3a95d8", "#ffffff", 0.05, new()
+        {
+            ["SIDE"] = "#e4eef7", ["BG"] = "#eef4fa", ["PANEL2"] = "#f1f6fb", ["SIDE_HOVER"] = "#d8e5f1",
+        }, Winter: true),
         new("light", "Açık", false, "#3f7d00", "#4a8f05", "#ffffff", 0.02),
         new("light_blue", "Açık mavi", false, "#1f6fd1", "#2e7fe0", "#ffffff", 0.035),
         new("light_purple", "Lavanta", false, "#7447d6", "#8257e3", "#ffffff", 0.035),
