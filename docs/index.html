@@ -112,6 +112,17 @@
     nav .links { display: none; }
   }
   @media (max-width: 540px) { .grid, .steps { grid-template-columns: 1fr; } }
+
+  /* ❄ Kar: tam ekran, tıklamaları engellemez. Altta dalgalı birikinti. */
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+  body { padding-bottom: 46px; }
+  .new-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; font-size: 14px; text-decoration: none;
+    padding: 6px 14px 6px 8px; border-radius: 999px; color: #dff1ff;
+    background: rgba(143,211,255,.12); border: 1px solid rgba(143,211,255,.35);
+  }
+  .new-pill b { background: #8fd3ff; color: #04131f; border-radius: 999px; padding: 1px 9px; font-size: 12px; }
+  .new-pill:hover { background: rgba(143,211,255,.2); }
 </style>
 </head>
 <body>
@@ -131,6 +142,7 @@
 
     <div class="hero">
       <div>
+        <a class="new-pill" href="https://github.com/aligorgu10/Pivot/releases/latest"><b>YENİ</b> ❄ Kış güncellemesi v1.1: kar efekti ve yılbaşı temaları</a>
         <h1>Oyuncular için <span>hepsi bir arada</span> yardımcı</h1>
         <p class="lead">Oyun modu, görüntü filtresi, crosshair, çözünürlük, ses değiştirici ve göz koruma tek bir uygulamada. Tek tıkla aç, kapatınca her şey eski haline döner.</p>
         <div class="badges">
@@ -165,7 +177,10 @@
       <div class="card"><div class="ico" style="background:rgba(100,210,255,.15)">🎙️</div><h3>Ses değiştirici</h3><p>Telsiz, kalın ses, canavar… Yazdığını seslendir, komik seslerle arkadaşlarını güldür.</p></div>
       <div class="card"><div class="ico" style="background:rgba(61,214,140,.15)">🌙</div><h3>Göz koruma</h3><p>Mavi ışığı azaltır. Uzun oyun gecelerinde gözlerin daha az yorulur.</p></div>
       <div class="card"><div class="ico" style="background:rgba(255,214,10,.15)">💾</div><h3>Profiller</h3><p>Bütün ayarlarını bir isimle kaydet, tek tıkla geri yükle.</p></div>
-      <div class="card"><div class="ico" style="background:rgba(255,55,95,.15)">✨</div><h3>Temalar</h3><p>Mor, gece mavisi, OLED siyah ve açık temalar.</p></div>
+      <div class="card"><div class="ico" style="background:rgba(255,55,95,.15)">✨</div><h3>Temalar</h3><p>Mor, gece mavisi, OLED siyah, açık temalar ve yeni Kış, Yılbaşı, Buz temaları.</p></div>
+      <div class="card"><div class="ico" style="background:rgba(143,211,255,.15)">❄️</div><h3>Kar yağışı</h3><p>Pivot penceresinde kar yağar, altta dalgalı kar birikir. Sadece Pivot'un içinde; oyunlara hiçbir şey çizilmez.</p></div>
+      <div class="card"><div class="ico" style="background:rgba(239,59,74,.15)">🎄</div><h3>Yılbaşı havası</h3><p>Çam yeşili ve kırmızı Yılbaşı teması, buz mavisi Kış teması. Kar yoğunluğu Az / Orta / Çok.</p></div>
+      <div class="card"><div class="ico" style="background:rgba(48,209,88,.15)">🪶</div><h3>Hafif</h3><p>Pivot küçültülünce kar ve animasyonlar durur; oyun oynarken performansını etkilemez.</p></div>
       <div class="card"><div class="ico" style="background:rgba(169,123,255,.15)">🔍</div><h3>Donanımını tanır</h3><p>İlk açılışta ekran kartını, monitörlerini ve mikrofonunu tanır; hangi özelliklerin çalıştığını gösterir.</p></div>
     </div>
   </div>
@@ -233,5 +248,134 @@
   </div>
 </footer>
 
+<canvas id="snow" aria-hidden="true"></canvas>
+<script>
+// ❄ Kar efekti: uzak/orta yumuşak taneler, ön planda bulanık taneler ve dönen kristaller, altta dalgalı birikinti.
+(() => {
+  const cv = document.getElementById('snow'), ctx = cv.getContext('2d');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, dpr = 1, flakes = [], t = 0, wind = 0, windTarget = 0, windTimer = 0, last = 0;
+  const COL = 5, seed = [Math.random()*100, Math.random()*100, Math.random()*100];
+  const mounds = Array.from({length: 14}, (_, k) => [k*300 + Math.random()*220, 40 + Math.random()*55, 5 + Math.random()*9]);
+  let shape = [], extra = [], sparkles = [];
+
+  // Önceden çizilen tane resimleri
+  function sprite(px, draw) { const c = document.createElement('canvas'); c.width = c.height = px*2; const g = c.getContext('2d'); g.scale(2,2); draw(g, px/2); return c; }
+  function soft(g, r, a, core) {
+    const gr = g.createRadialGradient(r, r, 0, r, r, r);
+    gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(core, `rgba(255,255,255,${a*.9})`);
+    gr.addColorStop(.62, `rgba(255,255,255,${a*.35})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(r, r, r, 0, Math.PI*2); g.fill();
+  }
+  const farImg = sprite(16, (g, r) => soft(g, r, .55, 0.01));
+  const midImg = sprite(24, (g, r) => soft(g, r, .95, .35));
+  const bokehImg = sprite(48, (g, r) => soft(g, r, .3, .15));
+  const crystalImg = sprite(64, (g, r) => {
+    soft(g, r, .2, .1);
+    g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineCap = 'round';
+    const arm = r*.82;
+    for (let k = 0; k < 6; k++) {
+      const a = k*Math.PI/3 - Math.PI/2, c = Math.cos(a), s = Math.sin(a), pc = Math.cos(a+Math.PI/2), ps = Math.sin(a+Math.PI/2);
+      const P = (d, o=0) => [r + c*d + pc*o, r + s*d + ps*o];
+      g.lineWidth = r*.075; g.beginPath(); g.moveTo(r, r); g.lineTo(...P(arm)); g.stroke();
+      g.lineWidth = r*.055;
+      for (const [at, len] of [[.42,.24],[.66,.17]]) {
+        const st = P(arm*at);
+        g.beginPath(); g.moveTo(...st); g.lineTo(...P(arm*at + arm*len*.75, arm*len)); g.stroke();
+        g.beginPath(); g.moveTo(...st); g.lineTo(...P(arm*at + arm*len*.75, -arm*len)); g.stroke();
+      }
+    }
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(r, r, r*.12, 0, Math.PI*2); g.fill();
+  });
+
+  function shapeAt(x) {
+    let y = 17 + 7*Math.sin(x/110 + seed[0]) + 4*Math.sin(x/47 + seed[1]) + 1.6*Math.sin(x/21 + seed[2]);
+    for (const [mx, mw, mh] of mounds) { const d = (x - mx)/mw; y += mh*Math.exp(-d*d); }
+    return Math.max(5, Math.min(36, y));
+  }
+  const bankAt = x => { const f = Math.max(0, Math.min(shape.length - 1.001, x/COL)), i = f|0; return shape[i] + extra[i] + (shape[i+1] + extra[i+1] - shape[i] - extra[i])*(f - i); };
+
+  function newFlake(randomY) {
+    const p = Math.random(), kind = p < .48 ? 0 : p < .84 ? 1 : p < .93 ? 2 : 3;
+    const size = [2.2 + Math.random()*1.6, 4 + Math.random()*2.4, 8 + Math.random()*5, 9 + Math.random()*6][kind];
+    const speed = [22 + Math.random()*12, 38 + Math.random()*18, 62 + Math.random()*22, 48 + Math.random()*18][kind];
+    return { kind, size, speed, x: Math.random()*W, y: randomY ? Math.random()*H : -16 - Math.random()*60,
+      ph: Math.random()*Math.PI*2, sway: 5 + Math.random()*16, ang: Math.random()*Math.PI*2, spin: (Math.random() - .5)*1.2 };
+  }
+
+  function resize() {
+    dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.ceil(W/COL) + 2, old = extra;
+    shape = Array.from({length: n}, (_, i) => shapeAt(i*COL));
+    extra = Array.from({length: n}, (_, i) => old[Math.min(old.length - 1, i)] || 0);
+    sparkles = Array.from({length: Math.max(6, n/14|0)}, () => [Math.random()*W, Math.random()*6.28, 1.5 + Math.random()*2.5]);
+    const target = Math.round((calm ? 60 : 210)*Math.min(3, Math.max(.4, W*H/(1180*800))));
+    while (flakes.length < target) flakes.push(newFlake(true));
+    flakes.length = target;
+  }
+
+  function land(x, amt) {
+    const c = x/COL|0;
+    for (let d = -3; d <= 3; d++) { const i = c + d; if (i < 0 || i >= extra.length) continue;
+      extra[i] = Math.min(10, extra[i] + amt*(1 - Math.abs(d)/4)*(1 - extra[i]/11)); }
+  }
+
+  function drawFlake(f) {
+    const s = f.size, y = f.y + Math.sin(f.ph*.7)*1.5;
+    if (f.kind === 3) { ctx.save(); ctx.translate(f.x, y); ctx.rotate(f.ang); ctx.drawImage(crystalImg, -s, -s, s*2, s*2); ctx.restore(); }
+    else ctx.drawImage([farImg, midImg, bokehImg][f.kind], f.x - s, y - s, s*2, s*2);
+  }
+
+  function drawBank() {
+    ctx.beginPath(); ctx.moveTo(0, H + 2); ctx.lineTo(0, H - bankAt(0));
+    for (let i = 1; i < shape.length - 1; i++) {
+      const h0 = shape[i] + extra[i], h1 = shape[i+1] + extra[i+1];
+      ctx.quadraticCurveTo(i*COL, H - h0, (i + .5)*COL, H - (h0 + h1)/2);
+    }
+    ctx.lineTo((shape.length - 1)*COL, H + 2); ctx.closePath();
+    // yumuşak gölge + gövde + parlak kenar
+    ctx.save(); ctx.shadowColor = 'rgba(0,10,40,.45)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = -2;
+    const gr = ctx.createLinearGradient(0, H - 48, 0, H);
+    gr.addColorStop(0, '#fafdff'); gr.addColorStop(.35, '#deecfa'); gr.addColorStop(1, '#b8d0eb');
+    ctx.fillStyle = gr; ctx.fill(); ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = '#fff';
+    for (const [x, ph, sp] of sparkles) {
+      const a = Math.sin(t*sp + ph); if (a < .55) continue;
+      const k = (a - .55)/.45, y = H - bankAt(x) + 3, r = .8 + 2.2*k;
+      ctx.globalAlpha = k; ctx.fillRect(x - r, y - .5, r*2, 1); ctx.fillRect(x - .5, y - r, 1, r*2); ctx.globalAlpha = 1;
+    }
+  }
+
+  function frame(now) {
+    const dt = last ? Math.min(.05, (now - last)/1000) : .016; last = now; t += dt;
+    windTimer -= dt;
+    if (windTimer <= 0) { windTarget = (Math.random() - .5)*36; windTimer = 4 + Math.random()*6; }
+    wind += (windTarget - wind)*Math.min(1, dt*.5);
+
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < flakes.length; i++) {
+      let f = flakes[i];
+      const depth = [.4, .7, 1, 1][f.kind];
+      f.y += f.speed*dt; f.ph += dt*1.2; f.ang += f.spin*dt;
+      f.x += (wind*depth + Math.cos(f.ph)*f.sway*.6)*dt;
+      if (f.x < -20) f.x += W + 40; else if (f.x > W + 20) f.x -= W + 40;
+      if (f.kind > 0 && f.y >= H - bankAt(f.x)) { land(f.x, [0, .05, .09, .12][f.kind]); flakes[i] = newFlake(false); }
+      else if (f.y > H + 10) flakes[i] = newFlake(false);
+    }
+    for (let i = 1; i < extra.length; i++) {
+      const d = extra[i] - extra[i-1]; if (Math.abs(d) > .8) { const m = d*.1; extra[i] -= m; extra[i-1] += m; }
+    }
+    for (const f of flakes) if (f.kind === 0) drawFlake(f);
+    drawBank();
+    for (const f of flakes) if (f.kind > 0) drawFlake(f);
+    requestAnimationFrame(frame);
+  }
+
+  addEventListener('resize', resize);
+  resize(); requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
