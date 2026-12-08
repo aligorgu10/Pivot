@@ -92,6 +92,9 @@ public partial class App : Application
                 CrosshairService.Start();
                 VoiceService.Init();
             }
+            GameWatcher.Start();
+            EyeSchedule.Start();
+            UpdateService.StartBackgroundCheck();
         }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
     }
 
@@ -187,6 +190,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        GameWatcher.Stop();
         CrosshairService.Stop();
         VoiceService.Shutdown();
         TtsService.Stop();

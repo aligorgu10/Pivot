@@ -93,6 +93,43 @@ public static class ResolutionFlow
     }
 
     /// <summary>
+    /// Oyun açılınca/kapanınca (otomatik profil) kullanılır: onay penceresi AÇMAZ. Sadece Windows listesinde
+    /// zaten bulunan (yani daha önce çalıştığı görülmüş) çözünürlükleri uygular; yeni özel çözünürlük oluşturmaz.
+    /// </summary>
+    public static string ApplyDirect(ResolutionProfile p)
+    {
+        if (_busy) return "Başka bir çözünürlük değişikliği sürüyor.";
+        var monitor = DisplayService.GetTargetMonitor();
+        if (monitor == null) return "✗  Monitör bulunamadı";
+        var device = monitor.DeviceName;
+        var modes = DisplayService.GetModes(device);
+        var service = new ResolutionService(SettingsService.Current.Resolution, device, modes);
+        var target = new DisplayMode(p.Width, p.Height, p.Hz);
+        if (!modes.Contains(target))
+            return $"⚠  {target} bu monitörün listesinde yok; otomatik modda atlandı (Çözünürlük sayfasından bir kez elle uygula).";
+
+        bool needsScaling = service.NeedsScaling(target);
+        if (DisplayService.GetCurrentMode(device) == target)
+            return needsScaling ? service.ApplyScaling(target, p.Stretch) : $"✓  Zaten {target}";
+
+        _busy = true;
+        try
+        {
+            service.RememberNativeState();
+            int fo = needsScaling && p.Stretch ? DisplayService.DMDFO_STRETCH : DisplayService.DMDFO_DEFAULT;
+            var err = DisplayService.ApplyTemporarily(device, target, fo);
+            if (err != null) return "✗  " + err;
+            var note = needsScaling ? service.ApplyScaling(target, p.Stretch) : service.RestoreNativeScaling();
+            err = DisplayService.Save(device, target, fo);
+            return err == null ? $"✓  Çözünürlük: {target}" + (note.Length > 0 ? " · " + note : "") : "✗  " + err;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    /// <summary>
     /// Monitör listesinde olmayan çözünürlüğü NVIDIA sürücüsüyle oluşturur. Önce dener, 15 sn onay ister,
     /// "Koru" denirse sürücüye kaydeder. Başarılıysa null döner (ardından normal uygulama akışı devam eder).
     /// </summary>

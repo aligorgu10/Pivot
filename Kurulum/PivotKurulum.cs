@@ -17,7 +17,7 @@ namespace PivotSetup
     internal static class Program
     {
         internal const string AppName = "Pivot";
-        internal const string Version = "1.1.0";
+        internal const string Version = "1.2.0";
         internal const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Pivot";
 
         internal static string InstallDir

@@ -15,6 +15,60 @@ public class AppSettings
     public CrosshairSettings Crosshair { get; set; } = new();
     public VoiceSettings Voice { get; set; } = new();
     public ProfileSettings Profiles { get; set; } = new();
+    public GameRulesSettings Games { get; set; } = new();
+    public InputSettings Input { get; set; } = new();
+    public NetworkSettings Network { get; set; } = new();
+}
+
+// ===================== Oyunlar (otomatik profil) =====================
+
+public class GameRulesSettings
+{
+    /// <summary>Oyun açılınca profili kendiliğinden yükle.</summary>
+    public bool Enabled { get; set; } = true;
+    /// <summary>Oyun kapanınca önceki ayarlara dön.</summary>
+    public bool RevertOnExit { get; set; } = true;
+    public List<GameRule> Rules { get; set; } = new();
+}
+
+/// <summary>Bir oyun → profil eşlemesi. Oyun SADECE işlem adıyla tanınır (oyuna hiç bağlanılmaz).</summary>
+public class GameRule
+{
+    public string Name { get; set; } = "";
+    /// <summary>İşlem adları (.exe olmadan). Biri çalışıyorsa oyun açık sayılır.</summary>
+    public List<string> Processes { get; set; } = new();
+    /// <summary>Yüklenecek profilin adı (Profiller sayfasından).</summary>
+    public string? Profile { get; set; }
+    public bool Enabled { get; set; } = true;
+}
+
+// ===================== Fare ve klavye =====================
+
+public class InputSettings
+{
+    /// <summary>Pivot ilk değişikliği yapmadan önceki Windows ayarları ("Eski haline döndür" için).</summary>
+    public InputSnapshot? Original { get; set; }
+}
+
+public class InputSnapshot
+{
+    public int[] Mouse { get; set; } = { 6, 10, 1 };
+    public int MouseSpeed { get; set; } = 10;
+    public uint StickyFlags { get; set; }
+    public uint FilterFlags { get; set; }
+    public uint ToggleFlags { get; set; }
+    public int KeyDelay { get; set; } = 1;
+    public int KeySpeed { get; set; } = 31;
+    /// <summary>null: kayıt defterinde değer yoktu (Windows varsayılanı).</summary>
+    public int? Ducking { get; set; }
+}
+
+// ===================== Ağ testi =====================
+
+public class NetworkSettings
+{
+    /// <summary>Kullanıcının eklediği ek hedef (ör. bir oyun sunucusu adresi).</summary>
+    public string? CustomHost { get; set; }
 }
 
 // ===================== Profiller =====================
@@ -86,6 +140,8 @@ public class GeneralSettings
     public bool UiSounds { get; set; } = true;
     /// <summary>0-100</summary>
     public int UiSoundVolume { get; set; } = 50;
+    /// <summary>Açılışta GitHub'da yeni sürüm var mı diye bak.</summary>
+    public bool CheckUpdates { get; set; } = true;
     /// <summary>Son açık sayfa.</summary>
     public string LastPage { get; set; } = "GameMode";
 }
@@ -105,6 +161,11 @@ public class EyeSettings
     public bool Enabled { get; set; }
     /// <summary>0-100. 0 = etkisiz (6500 K), 100 = çok sıcak (2700 K).</summary>
     public int Strength { get; set; } = 40;
+    /// <summary>Belirli saatlerde kendiliğinden aç/kapat.</summary>
+    public bool Schedule { get; set; }
+    /// <summary>"HH:mm"</summary>
+    public string From { get; set; } = "21:00";
+    public string To { get; set; } = "07:00";
 }
 
 // ===================== Ses =====================

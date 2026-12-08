@@ -19,7 +19,9 @@ public static class ProcessCatalog
         "easyanticheat", "easyanticheat_eos", "eaanticheat.gameservice", "eaanticheat.installer",
         "beservice", "beservice_x64", "battleye", "faceit", "faceitclient", "faceitservice",
         "esea", "eseaclient", "eseaclientsvc", "pnkbstra", "pnkbstrb", "gamemon", "gamemon64",
-        "sguard64", "sguardsvc64", "xigncode", "ace-tray",
+        "sguard64", "sguardsvc64", "xigncode", "ace-tray", "ace-guard", "mhyprot", "mhyprot2", "mhyprot3",
+        "gameguard", "npggnt", "nprotect", "vanguard", "easyanticheat_launcher", "start_protected_game",
+        "eac_launcher", "javelin", "randgrid",
         // Oyun platformları (oyunlar bunlara bağlı çalışır, oyun içi arayüzleri var)
         "steam", "steamwebhelper", "steamservice", "gameoverlayui", "gameoverlayui64",
         "epicgameslauncher", "epicwebhelper", "epiconlineservices", "epiconlineserviceshost",
@@ -41,7 +43,8 @@ public static class ProcessCatalog
         @"\riot games\", @"\riot vanguard\", "easyanticheat", "battleye", "faceit", "anticheat", "anti-cheat",
         // Oyun klasörleri
         @"\steamapps\", @"\epic games\", @"\xboxgames\", @"\ea games\", @"\origin games\", @"\ubisoft",
-        @"\gog galaxy\", @"\battle.net\", @"\modifiablewindowsapps\", @"\games\",
+        @"\gog galaxy\", @"\battle.net\", @"\modifiablewindowsapps\", @"\games\", @"\oyunlar\", @"\game\",
+        @"\rockstar games\", @"\riot\", @"\minecraft",
         @"\microsoft gameinput\", @"\xboxservice\",
         // Donanım: ekran kartı, ses, fare/klavye, kasa yazılımları
         "nvidia", @"\amd\", "advanced micro devices", @"\intel\", "realtek", "logitech", "lghub", "razer",
@@ -55,7 +58,8 @@ public static class ProcessCatalog
         Environment.GetFolderPath(Environment.SpecialFolder.Windows).TrimEnd('\\') + @"\";
 
     /// <summary>Sadece ada bakarak: bu işleme hiç dokunulmamalı mı?</summary>
-    public static bool IsProtectedName(string processName) => ProtectedNames.Contains(processName);
+    public static bool IsProtectedName(string processName) =>
+        ProtectedNames.Contains(processName) || GameCatalog.IsGameName(processName);
 
     /// <summary>Dosya yoluna bakarak: Windows'un kendi dosyası, oyun, anti-cheat veya sürücü yazılımı mı?</summary>
     public static bool IsProtectedPath(string fullPath)

@@ -28,6 +28,91 @@ public partial class SettingsView : UserControl
 
         RefreshHotkeys();
         HotkeyService.Changed += () => Dispatcher.BeginInvoke(RefreshHotkeys);
+
+        AutoCheckBox.IsChecked = General.CheckUpdates;
+        RefreshUpdate();
+        UpdateService.Changed += () => Dispatcher.BeginInvoke(RefreshUpdate);
+    }
+
+    // ----- Güncelleme -----
+
+    private bool _downloading;
+
+    private void RefreshUpdate()
+    {
+        if (_downloading) return;
+        var r = UpdateService.Available;
+        if (r != null)
+        {
+            UpdateTitle.Text = $"Yeni sürüm hazır: Pivot {r.Tag}";
+            UpdateText.Text = $"Şu an kullandığın: {UpdateService.CurrentText}. Güncelle'ye basınca kurulum açılır, Pivot kendini kapatır; kurulumda \"Güncelle\" de.";
+            UpdateGlyph.Text = "";
+            UpdateIcon.SetResourceReference(Border.BackgroundProperty, "AccentBrush");
+            UpdateGlyph.SetResourceReference(TextBlock.ForegroundProperty, "AccentTextBrush");
+            InstallButton.Visibility = Visibility.Visible;
+            NotesText.Text = string.IsNullOrWhiteSpace(r.Notes) ? "" : "Yenilikler:\n" + r.Notes;
+            NotesBox.Visibility = NotesText.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+        else
+        {
+            UpdateTitle.Text = $"Pivot {UpdateService.CurrentText}";
+            UpdateText.Text = UpdateService.LastCheck is { } t ? $"En yeni sürümü kullanıyorsun. (Son kontrol {t:HH:mm})" : "Yeni sürüm olup olmadığını öğrenmek için denetle.";
+            UpdateGlyph.Text = "";
+            UpdateIcon.SetResourceReference(Border.BackgroundProperty, "SelectedBrush");
+            UpdateGlyph.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
+            InstallButton.Visibility = Visibility.Collapsed;
+            NotesBox.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private async void CheckUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        CheckButton.IsEnabled = false;
+        UpdateText.Text = "Denetleniyor…";
+        try
+        {
+            var r = await UpdateService.CheckAsync();
+            if (r == null) ToastService.Show("Pivot güncel", $"Kullandığın sürüm ({UpdateService.CurrentText}) en yenisi.", ToastService.Kind.Success);
+        }
+        catch
+        {
+            UpdateText.Text = "Denetlenemedi. İnternet bağlantını kontrol et.";
+        }
+        finally
+        {
+            CheckButton.IsEnabled = true;
+        }
+    }
+
+    private async void InstallUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (UpdateService.Available is not { } r) return;
+        _downloading = true;
+        InstallButton.IsEnabled = CheckButton.IsEnabled = false;
+        DownloadBar.Visibility = Visibility.Visible;
+        DownloadBar.Value = 0;
+        UpdateText.Text = "İndiriliyor…";
+        try
+        {
+            await UpdateService.DownloadAndRunAsync(r, new Progress<double>(p =>
+            {
+                DownloadBar.Value = p * 100;
+                UpdateText.Text = $"İndiriliyor… %{p * 100:0}";
+            }));
+        }
+        catch (Exception ex)
+        {
+            _downloading = false;
+            InstallButton.IsEnabled = CheckButton.IsEnabled = true;
+            DownloadBar.Visibility = Visibility.Collapsed;
+            UpdateText.Text = "İndirilemedi: " + ex.Message;
+        }
+    }
+
+    private void AutoCheck_Click(object sender, RoutedEventArgs e)
+    {
+        General.CheckUpdates = AutoCheckBox.IsChecked == true;
+        SettingsService.Save();
     }
 
     private void Autostart_Click(object sender, RoutedEventArgs e)

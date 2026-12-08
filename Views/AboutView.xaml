@@ -158,6 +158,27 @@
                             <TextBlock Text="Mavi ışığı azaltır, göz yorulmaz." Style="{StaticResource FeatureDesc}" />
                         </StackPanel>
                     </Border>
+                    <Border Style="{StaticResource FeatureTile}">
+                        <StackPanel>
+                            <Border Style="{StaticResource FeatureIcon}" Background="#5e5ce6"><TextBlock Text="&#xE7FC;" Style="{StaticResource FeatureGlyph}" /></Border>
+                            <TextBlock Text="Oyunlar" Style="{StaticResource FeatureName}" />
+                            <TextBlock Text="Oyun açılınca profili kendiliğinden yükler." Style="{StaticResource FeatureDesc}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource FeatureTile}">
+                        <StackPanel>
+                            <Border Style="{StaticResource FeatureIcon}" Background="#64d2ff"><TextBlock Text="&#xE962;" Style="{StaticResource FeatureGlyph}" /></Border>
+                            <TextBlock Text="Fare ve klavye" Style="{StaticResource FeatureName}" />
+                            <TextBlock Text="İvme kapatma, Hz testi, Yapışkan Tuşlar." Style="{StaticResource FeatureDesc}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource FeatureTile}">
+                        <StackPanel>
+                            <Border Style="{StaticResource FeatureIcon}" Background="#34c759"><TextBlock Text="&#xE968;" Style="{StaticResource FeatureGlyph}" /></Border>
+                            <TextBlock Text="Ağ testi" Style="{StaticResource FeatureName}" />
+                            <TextBlock Text="Ping, dalgalanma ve kayıp paket ölçümü." Style="{StaticResource FeatureDesc}" />
+                        </StackPanel>
+                    </Border>
                 </UniformGrid>
             </StackPanel>
         </Border>
@@ -194,7 +215,7 @@
                 <TextBlock Text="Sık sorulanlar" Style="{StaticResource SectionTitle}" />
                 <TextBlock Text="Pivot yüzünden ban yer miyim?" Style="{StaticResource Q}" />
                 <TextBlock Style="{StaticResource A}"
-                           Text="Hayır. Pivot oyunların içine girmez, belleğini okumaz, üstüne çizim yapmaz. Sadece Windows ve ekran kartı ayarlarını değiştirir. Valorant açıkken kısayollar ve crosshair kendiliğinden kapanır." />
+                           Text="Hayır. Pivot oyunların içine girmez, belleğini okumaz, oyuna bağlanmaz. Sadece Windows ve ekran kartı ayarlarını değiştirir. Oyunları yalnızca adından tanır (Görev Yöneticisi'ndeki gibi). Valorant açıkken kısayollar ve crosshair kendiliğinden kapanır." />
                 <TextBlock Text="Arkadaşlarım ses değiştiriciyi duymuyor." Style="{StaticResource Q}" />
                 <TextBlock Style="{StaticResource A}"
                            Text="VB-Cable kurulu olmalı. Oyunda ve Discord'da mikrofon olarak &quot;CABLE Output&quot; seç. Ayrıntılar Ses → Kurulum ve yardım sekmesinde." />

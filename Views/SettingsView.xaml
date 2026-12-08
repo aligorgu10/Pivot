@@ -79,6 +79,40 @@
             </StackPanel>
         </Border>
 
+        <!-- ===== Güncelleme ===== -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <Border x:Name="UpdateIcon" Style="{StaticResource RowIcon}">
+                            <TextBlock x:Name="UpdateGlyph" Text="&#xE895;" Style="{StaticResource RowGlyph}" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="UpdateTitle" Text="Güncelleme" Style="{StaticResource RowTitle}" />
+                            <TextBlock x:Name="UpdateText" Style="{StaticResource MutedText}" FontSize="12" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button x:Name="CheckButton" Content="Şimdi denetle" Style="{StaticResource SecondaryButton}" Click="CheckUpdate_Click" />
+                        <Button x:Name="InstallButton" Content="Güncelle" Style="{StaticResource AccentButton}" FontSize="13" Padding="18,7"
+                                Margin="8,0,0,0" Visibility="Collapsed" Click="InstallUpdate_Click" />
+                    </StackPanel>
+                </Grid>
+                <Border x:Name="NotesBox" Background="{DynamicResource InsetBrush}" CornerRadius="8" Padding="12,10" Margin="46,12,0,0"
+                        Visibility="Collapsed">
+                    <TextBlock x:Name="NotesText" FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}" LineHeight="19" />
+                </Border>
+                <ProgressBar x:Name="DownloadBar" Style="{StaticResource Meter}" Margin="46,12,0,0" Visibility="Collapsed" />
+                <Border Style="{StaticResource RowBorder}" Margin="0,12,0,0" Padding="0,12,0,0">
+                    <Grid>
+                        <TextBlock Text="Açılışta yeni sürüm var mı diye bak" Style="{StaticResource RowTitle}" FontSize="13" Margin="46,0,0,0"
+                                   VerticalAlignment="Center" />
+                        <CheckBox x:Name="AutoCheckBox" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" Click="AutoCheck_Click" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Border>
+
         <!-- ===== Kısayollar ===== -->
         <Border Style="{StaticResource Card}">
             <StackPanel>

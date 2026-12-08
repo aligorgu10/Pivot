@@ -23,8 +23,11 @@ public partial class MainWindow : Window
             ("Resolution", "", "Çözünürlük", "#bf5af2"),
             ("Voice", "", "Ses", "#30b0c7"),
         }),
-        ("Kişisel", new[]
+        ("Araçlar", new[]
         {
+            ("Games", "", "Oyunlar", "#5e5ce6"),
+            ("Input", "", "Fare ve klavye", "#64d2ff"),
+            ("Network", "", "Ağ testi", "#34c759"),
             ("Profiles", "", "Profiller", "#ffb340"),
             ("Eye", "", "Göz koruma", "#30d158"),
         }),
@@ -40,7 +43,7 @@ public partial class MainWindow : Window
     private readonly Dictionary<string, UserControl> _pages = new();
     private readonly Dictionary<string, RadioButton> _navItems = new();
     private readonly List<(TextBlock Header, List<RadioButton> Items)> _navRows = new();
-    private readonly List<QuickRow> _quick = new();
+    private readonly List<QuickTile> _quick = new();
 
     public MainWindow()
     {
@@ -49,8 +52,17 @@ public partial class MainWindow : Window
         LogoImage.Source = LoadIcon(64);
         Topmost = SettingsService.Current.General.Topmost;
 
+        // Küçük ekranlarda pencere ekrandan taşmasın
+        var work = SystemParameters.WorkArea;
+        if (Height > work.Height - 20) Height = Math.Max(MinHeight, work.Height - 20);
+        if (Width > work.Width - 20) Width = Math.Max(MinWidth, work.Width - 20);
+
         BuildNav();
         BuildQuick();
+
+        ToastService.Requested += ShowToast;
+        UpdateService.Changed += () => Dispatcher.BeginInvoke(RefreshUpdateBar);
+        RefreshUpdateBar();
 
         var last = SettingsService.Current.General.LastPage;
         Navigate(_navItems.ContainsKey(last) ? last : "GameMode");
@@ -127,6 +139,9 @@ public partial class MainWindow : Window
                 "Voice"      => new VoiceView(),
                 "Eye"        => new EyeView(),
                 "Profiles"   => new ProfilesView(),
+                "Games"      => new GamesView(),
+                "Input"      => new InputView(),
+                "Network"    => new NetworkView(),
                 "Appearance" => new AppearanceView(),
                 "Settings"   => new SettingsView(),
                 "About"      => new AboutView(),
@@ -134,8 +149,10 @@ public partial class MainWindow : Window
             };
             _pages[key] = page;
         }
+        bool changed = ContentHost.Content != page;
         ContentHost.Content = page;
         PageScroll.ScrollToTop();
+        if (changed) AnimatePageIn();
 
         if (SettingsService.Current.General.LastPage != key)
         {
@@ -175,98 +192,221 @@ public partial class MainWindow : Window
 
     private void BuildQuick()
     {
-        _quick.Add(new QuickRow("Oyun Modu", null,
+        _quick.Add(new QuickTile("Oyun Modu", "", null,
             () => App.Boost.IsActive,
             () => App.Boost.Busy ? "Bekle…" : App.Boost.IsActive ? "Açık" : "Kapalı",
             _ => App.Boost.Toggle()));
-        _quick.Add(new QuickRow("Filtre", "filter",
+        _quick.Add(new QuickTile("Filtre", "", "filter",
             () => SettingsService.Current.Color.FilterOn,
             () => SettingsService.Current.Color.FilterOn
-                ? SettingsService.Current.Color.AppliedName ?? (SettingsService.Current.Color.Applied == null ? "NVIDIA ayarların" : "Kendi ayarın")
+                ? SettingsService.Current.Color.AppliedName ?? (SettingsService.Current.Color.Applied == null ? "NVIDIA" : "Kendi ayarın")
                 : "Kapalı",
             on => ColorService.SetFilter(on)));
-        _quick.Add(new QuickRow("Crosshair", "crosshair",
+        _quick.Add(new QuickTile("Crosshair", "", "crosshair",
             () => CrosshairService.Settings.Enabled,
             () => !CrosshairService.Settings.Enabled ? "Kapalı"
                 : CrosshairService.ValorantRunning ? "Valorant'ta gizli" : CrosshairService.Settings.Current.Name,
             on => CrosshairService.SetEnabled(on)));
-        _quick.Add(new QuickRow("Göz koruma", "eye",
+        _quick.Add(new QuickTile("Göz koruma", "", "eye",
             () => SettingsService.Current.Eye.Enabled,
-            () => SettingsService.Current.Eye.Enabled ? $"Güç %{SettingsService.Current.Eye.Strength}" : "Kapalı",
+            () => SettingsService.Current.Eye.Enabled ? $"%{SettingsService.Current.Eye.Strength}" : "Kapalı",
             on => ColorService.SetEye(on)));
 
-        foreach (var q in _quick) QuickPanel.Children.Add(q.Root);
+        for (int i = 0; i < _quick.Count; i++)
+        {
+            _quick[i].Root.Margin = new Thickness(i % 2 == 0 ? 0 : 3, i < 2 ? 0 : 6, i % 2 == 0 ? 3 : 0, 0);
+            QuickPanel.Children.Add(_quick[i].Root);
+        }
 
         App.Boost.Changed += RefreshQuick;
         ColorService.Changed += () => Dispatcher.BeginInvoke(RefreshQuick);
         CrosshairService.StateChanged += () => Dispatcher.BeginInvoke(RefreshQuick);
         HotkeyService.Changed += () => Dispatcher.BeginInvoke(RefreshQuick);
+        GameWatcher.Changed += () => Dispatcher.BeginInvoke(RefreshQuick);
         RefreshQuick();
     }
 
     private void RefreshQuick()
     {
         foreach (var q in _quick) q.Refresh();
+        if (GameWatcher.Active is { } g)
+        {
+            GameStatus.Text = "● " + g.Name;
+            GameStatus.ToolTip = $"{g.Name} açık · \"{g.Profile}\" profili yüklü";
+            GameStatus.Visibility = Visibility.Visible;
+        }
+        else GameStatus.Visibility = Visibility.Collapsed;
     }
 
-    /// <summary>Yan menünün altındaki bir satır: ad, durum, kısayol rozeti, anahtar.</summary>
-    private sealed class QuickRow
+    /// <summary>Yan menünün altındaki kutucuk: simge, ad, durum. Tıklayınca açılır/kapanır; açıkken vurgu renginde.</summary>
+    private sealed class QuickTile
     {
-        public Grid Root { get; } = new() { Margin = new Thickness(0, 7, 0, 0) };
-        private readonly TextBlock _sub = new() { FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis };
-        private readonly TextBlock _key = new() { FontSize = 10.5, FontWeight = FontWeights.SemiBold };
-        private readonly Border _badge;
-        private readonly CheckBox _switch;
+        public Button Root { get; }
+        private readonly Border _bd = new() { CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1), Padding = new Thickness(10, 6, 8, 6) };
+        private readonly Border _dot = new() { Width = 16, Height = 16, CornerRadius = new CornerRadius(4) };
+        private readonly TextBlock _glyph = new() { FontSize = 9, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        private readonly TextBlock _title = new() { FontSize = 12, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
+        private readonly TextBlock _sub = new() { FontSize = 10.5, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 1, 0, 0) };
         private readonly string? _hotkeyId;
+        private readonly string _name;
         private readonly Func<bool> _get;
         private readonly Func<string> _status;
 
-        public QuickRow(string title, string? hotkeyId, Func<bool> get, Func<string> status, Action<bool> set)
+        public QuickTile(string title, string icon, string? hotkeyId, Func<bool> get, Func<string> status, Action<bool> set)
         {
             _hotkeyId = hotkeyId;
+            _name = title;
             _get = get;
             _status = status;
 
-            Root.ColumnDefinitions.Add(new ColumnDefinition());
-            Root.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            Root.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            _glyph.Text = icon;
+            _glyph.SetResourceReference(TextBlock.FontFamilyProperty, "IconFont");
+            _dot.Child = _glyph;
+            _title.Text = title;
 
+            // Üstte ad (bütün genişlik), altta küçük simge + durum: dar sütunda yazı kesilmesin
+            var line = new DockPanel { Margin = new Thickness(0, 3, 0, 0) };
+            _dot.Margin = new Thickness(0, 0, 5, 0);
+            DockPanel.SetDock(_dot, Dock.Left);
+            line.Children.Add(_dot);
+            _sub.Margin = new Thickness(0);
+            _sub.VerticalAlignment = VerticalAlignment.Center;
+            line.Children.Add(_sub);
             var text = new StackPanel();
-            var t = new TextBlock { Text = title, FontSize = 13 };
-            t.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-            text.Children.Add(t);
-            text.Children.Add(_sub);
-            Root.Children.Add(text);
+            text.Children.Add(_title);
+            text.Children.Add(line);
+            _bd.Child = text;
 
-            _key.SetResourceReference(TextBlock.ForegroundProperty, "TextMutedBrush");
-            _badge = new Border { Child = _key, Margin = new Thickness(6, 0, 10, 0) };
-            _badge.SetResourceReference(FrameworkElement.StyleProperty, "KeyBadge");
-            Grid.SetColumn(_badge, 1);
-            Root.Children.Add(_badge);
-
-            _switch = new CheckBox { VerticalAlignment = VerticalAlignment.Center };
-            _switch.SetResourceReference(FrameworkElement.StyleProperty, "ToggleSwitch");
-            _switch.Click += (_, _) => set(_switch.IsChecked == true);
-            Grid.SetColumn(_switch, 2);
-            Root.Children.Add(_switch);
+            Root = new Button
+            {
+                Content = _bd, Cursor = Cursors.Hand, FocusVisualStyle = null, Uid = "nosound",
+                Template = new ControlTemplate(typeof(Button)) { VisualTree = new FrameworkElementFactory(typeof(ContentPresenter)) },
+            };
+            // Sesi özelliğin kendisi çalar (açma/kapama), düğme ayrıca "tık" çıkarmasın
+            Root.Click += (_, _) => set(!_get());
+            Root.MouseEnter += (_, _) => Paint();
+            Root.MouseLeave += (_, _) => Paint();
         }
 
         public void Refresh()
         {
-            bool on = _get();
-            _switch.IsChecked = on;
             _sub.Text = _status();
-            _sub.SetResourceReference(TextBlock.ForegroundProperty, on ? "AccentBrush" : "TextDimBrush");
-            if (_hotkeyId == null)
-            {
-                _badge.Visibility = Visibility.Collapsed;
-                return;
-            }
-            _key.Text = HotkeyService.KeysOf(_hotkeyId);
-            _badge.Visibility = _key.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-            _badge.ToolTip = HotkeyService.Suspended ? "Valorant açıkken kısayollar çalışmaz (tuş oyuna gider)" : "Kısayol";
-            _badge.Opacity = HotkeyService.Suspended ? 0.45 : 1;
+            var keys = _hotkeyId == null ? "" : HotkeyService.KeysOf(_hotkeyId);
+            Root.ToolTip = $"{_name}: {_sub.Text}" + (keys.Length > 0
+                ? HotkeyService.Suspended ? $"\nKısayol {keys} (Valorant açıkken beklemede)" : $"\nKısayol: {keys}"
+                : "");
+            Paint();
         }
+
+        private void Paint()
+        {
+            bool on = _get();
+            _bd.SetResourceReference(Border.BackgroundProperty, on ? "AccentSoftBrush" : Root.IsMouseOver ? "SidebarHoverBrush" : "SidebarBrush");
+            _bd.SetResourceReference(Border.BorderBrushProperty, on ? "AccentBrush" : "CardBorderBrush");
+            _dot.SetResourceReference(Border.BackgroundProperty, on ? "AccentBrush" : "HoverBrush");
+            _glyph.SetResourceReference(TextBlock.ForegroundProperty, on ? "AccentTextBrush" : "TextMutedBrush");
+            _title.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+            _sub.SetResourceReference(TextBlock.ForegroundProperty, on ? "AccentBrush" : "TextDimBrush");
+        }
+    }
+
+    // ===================== Bildirimler =====================
+
+    private void ShowToast(string title, string? text, ToastService.Kind kind)
+    {
+        // Pencere gizliyse (tepside / oyun oynanırken) hiçbir şey gösterme
+        if (!IsVisible || WindowState == WindowState.Minimized) return;
+
+        var (glyph, brush) = kind switch
+        {
+            ToastService.Kind.Success => ("", "SuccessBrush"),
+            ToastService.Kind.Warning => ("", "WarningBrush"),
+            ToastService.Kind.Error => ("", "DangerBrush"),
+            _ => ("", "AccentBrush"),
+        };
+        var icon = new TextBlock { Text = glyph, FontSize = 15, Margin = new Thickness(0, 1, 12, 0), VerticalAlignment = VerticalAlignment.Top };
+        icon.SetResourceReference(TextBlock.FontFamilyProperty, "IconFont");
+        icon.SetResourceReference(TextBlock.ForegroundProperty, brush);
+        var t1 = new TextBlock { Text = title, FontSize = 13.5, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
+        t1.SetResourceReference(TextBlock.ForegroundProperty, "TitleBrush");
+        var body = new StackPanel();
+        body.Children.Add(t1);
+        if (!string.IsNullOrEmpty(text))
+        {
+            var t2 = new TextBlock { Text = text, FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) };
+            t2.SetResourceReference(TextBlock.ForegroundProperty, "TextMutedBrush");
+            body.Children.Add(t2);
+        }
+        var row = new DockPanel();
+        DockPanel.SetDock(icon, Dock.Left);
+        row.Children.Add(icon);
+        row.Children.Add(body);
+
+        var accent = new Border { Width = 3, CornerRadius = new CornerRadius(2), Margin = new Thickness(0, 0, 12, 0) };
+        accent.SetResourceReference(Border.BackgroundProperty, brush);
+        var inner = new DockPanel();
+        DockPanel.SetDock(accent, Dock.Left);
+        inner.Children.Add(accent);
+        inner.Children.Add(row);
+
+        var card = new Border
+        {
+            CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1), Padding = new Thickness(12, 12, 16, 12),
+            Margin = new Thickness(0, 8, 0, 0), Child = inner, Opacity = 0, Cursor = Cursors.Hand,
+            RenderTransform = new TranslateTransform(30, 0),
+            Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 24, ShadowDepth = 4, Opacity = 0.35, Color = Colors.Black },
+        };
+        card.SetResourceReference(Border.BackgroundProperty, "CardBrush");
+        card.SetResourceReference(Border.BorderBrushProperty, "CardBorderBrush");
+
+        void Close()
+        {
+            if (!ToastHost.Children.Contains(card)) return;
+            var fade = new System.Windows.Media.Animation.DoubleAnimation(0, TimeSpan.FromMilliseconds(200));
+            fade.Completed += (_, _) => ToastHost.Children.Remove(card);
+            card.BeginAnimation(OpacityProperty, fade);
+        }
+        card.MouseLeftButtonUp += (_, _) => Close();
+
+        while (ToastHost.Children.Count >= 3) ToastHost.Children.RemoveAt(0);
+        ToastHost.Children.Add(card);
+        var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
+        card.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(1, TimeSpan.FromMilliseconds(220)));
+        card.RenderTransform.BeginAnimation(TranslateTransform.XProperty,
+            new System.Windows.Media.Animation.DoubleAnimation(0, TimeSpan.FromMilliseconds(320)) { EasingFunction = ease });
+
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(kind == ToastService.Kind.Error ? 7 : 4.5) };
+        timer.Tick += (_, _) =>
+        {
+            if (card.IsMouseOver) return; // üstündeyken kapanmasın
+            timer.Stop();
+            Close();
+        };
+        timer.Start();
+    }
+
+    // ===================== Güncelleme şeridi =====================
+
+    private void RefreshUpdateBar()
+    {
+        if (UpdateService.Available is { } r)
+        {
+            UpdateBarText.Text = $"Yeni sürüm hazır: {r.Tag}";
+            UpdateBar.Visibility = Visibility.Visible;
+        }
+        else UpdateBar.Visibility = Visibility.Collapsed;
+    }
+
+    private void UpdateBar_Click(object sender, RoutedEventArgs e) => Navigate("Settings");
+
+    // ===================== Sayfa geçişi =====================
+
+    private void AnimatePageIn()
+    {
+        var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
+        ContentHost.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)));
+        PageShift.BeginAnimation(TranslateTransform.YProperty,
+            new System.Windows.Media.Animation.DoubleAnimation(14, 0, TimeSpan.FromMilliseconds(280)) { EasingFunction = ease });
     }
 
     // ----- Windows başlık çubuğunu koyu/açık yap -----

@@ -13,13 +13,54 @@ public partial class EyeView : UserControl
         InitializeComponent();
         _loading = true;
         StrengthSlider.Value = ColorService.Eye.Strength;
+        for (int h = 0; h < 24; h++)
+            foreach (var m in new[] { 0, 30 })
+            {
+                FromBox.Items.Add($"{h:00}:{m:00}");
+                ToBox.Items.Add($"{h:00}:{m:00}");
+            }
+        ScheduleBox.IsChecked = ColorService.Eye.Schedule;
+        FromBox.SelectedItem = Normalize(ColorService.Eye.From, "21:00");
+        ToBox.SelectedItem = Normalize(ColorService.Eye.To, "07:00");
         _loading = false;
+        RefreshSchedule();
         Refresh();
         ColorService.Changed += () => Dispatcher.BeginInvoke(Refresh);
         HotkeyService.Changed += () => Dispatcher.BeginInvoke(Refresh);
     }
 
     private void Power_Click(object sender, RoutedEventArgs e) => ColorService.ToggleEye();
+
+    // ----- Zamanlayıcı -----
+
+    private static string Normalize(string s, string fallback) =>
+        EyeSchedule.TryParse(s, out var t) ? $"{t.Hours:00}:{(t.Minutes < 30 ? 0 : 30):00}" : fallback;
+
+    private void Schedule_Click(object sender, RoutedEventArgs e)
+    {
+        ColorService.Eye.Schedule = ScheduleBox.IsChecked == true;
+        SettingsService.Save();
+        RefreshSchedule();
+        EyeSchedule.Reset();
+    }
+
+    private void Time_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || !IsInitialized) return;
+        if (FromBox.SelectedItem is string f) ColorService.Eye.From = f;
+        if (ToBox.SelectedItem is string t) ColorService.Eye.To = t;
+        SettingsService.Save();
+        RefreshSchedule();
+        EyeSchedule.Reset();
+    }
+
+    private void RefreshSchedule()
+    {
+        bool on = ScheduleBox.IsChecked == true;
+        SchedulePanel.Opacity = on ? 1 : 0.5;
+        FromBox.IsEnabled = ToBox.IsEnabled = on;
+        ScheduleInfo.Text = !on ? "" : EyeSchedule.InWindow(DateTime.Now) ? "Şu an aralığın içindesin." : "Şu an aralığın dışındasın.";
+    }
 
     private void Strength_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {

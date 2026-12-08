@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:GameBooster.Views"
         Title="Pivot" Icon="Assets/app.ico"
-        Width="1180" Height="800" MinWidth="960" MinHeight="600"
+        Width="1200" Height="840" MinWidth="980" MinHeight="620"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource WindowBackgroundBrush}"
         FontFamily="Segoe UI Variable Text, Segoe UI">
@@ -18,7 +18,7 @@
         <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}">
             <DockPanel>
                 <!-- Logo -->
-                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,20,0,16">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,16,0,12">
                     <Image x:Name="LogoImage" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality" />
                     <TextBlock Text="Pivot" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="21"
                                FontWeight="SemiBold" Margin="10,0,0,1" Foreground="{DynamicResource TitleBrush}"
@@ -26,7 +26,7 @@
                 </StackPanel>
 
                 <!-- Arama: yazdıkça menü süzülür, Enter ilk sonuca gider -->
-                <Grid DockPanel.Dock="Top" Margin="12,0,12,6">
+                <Grid DockPanel.Dock="Top" Margin="12,0,12,4">
                     <TextBox x:Name="SearchBox" Style="{StaticResource SearchBox}" Tag="Ara" Padding="32,7,10,7"
                              Background="{DynamicResource InsetBrush}"
                              TextChanged="SearchBox_TextChanged" KeyDown="SearchBox_KeyDown" />
@@ -35,11 +35,15 @@
                                HorizontalAlignment="Left" IsHitTestVisible="False" />
                 </Grid>
 
-                <!-- Hızlı aç/kapat (en alt) -->
-                <StackPanel DockPanel.Dock="Bottom" Margin="20,0,18,48">
-                    <Border Style="{StaticResource Divider}" Margin="0,0,0,10" />
-                    <TextBlock Text="Hızlı aç/kapat" FontSize="11.5" Foreground="{DynamicResource TextDimBrush}" />
-                    <StackPanel x:Name="QuickPanel" />
+                <!-- Hızlı aç/kapat (en alt): 2×2 kutucuk -->
+                <StackPanel DockPanel.Dock="Bottom" Margin="14,0,14,46">
+                    <Border Style="{StaticResource Divider}" Margin="6,0,6,8" />
+                    <Grid Margin="6,0,6,5">
+                        <TextBlock Text="Hızlı aç/kapat" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" />
+                        <TextBlock x:Name="GameStatus" FontSize="11" HorizontalAlignment="Right" Foreground="{DynamicResource SuccessBrush}"
+                                   Visibility="Collapsed" TextTrimming="CharacterEllipsis" MaxWidth="110" />
+                    </Grid>
+                    <UniformGrid x:Name="QuickPanel" Columns="2" />
                 </StackPanel>
 
                 <!-- Menü (kodda NavGroups'tan oluşturulur) -->
@@ -51,8 +55,29 @@
 
         <!-- ===== Sağ taraf: seçilen sayfa burada gösterilir ===== -->
         <ScrollViewer x:Name="PageScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto">
-            <ContentControl x:Name="ContentHost" Margin="36,28,36,70" />
+            <ContentControl x:Name="ContentHost" Margin="36,28,36,70">
+                <ContentControl.RenderTransform>
+                    <TranslateTransform x:Name="PageShift" />
+                </ContentControl.RenderTransform>
+            </ContentControl>
         </ScrollViewer>
+
+        <!-- Bildirimler: sadece Pivot penceresinin içinde, sağ altta -->
+        <StackPanel x:Name="ToastHost" Grid.Column="1" Panel.ZIndex="110" VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                    Margin="0,0,28,58" Width="340" />
+
+        <!-- Güncelleme şeridi (yeni sürüm bulununca) -->
+        <Border x:Name="UpdateBar" Grid.Column="1" Panel.ZIndex="105" VerticalAlignment="Top" HorizontalAlignment="Right"
+                Margin="0,14,28,0" CornerRadius="10" Padding="12,7,8,7" Visibility="Collapsed"
+                Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE896;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center"
+                           Foreground="{DynamicResource AccentBrush}" />
+                <TextBlock x:Name="UpdateBarText" FontSize="12.5" Margin="8,0,10,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextBrush}" />
+                <Button Content="Göster" Style="{StaticResource AccentButton}" FontSize="12" Padding="12,4" Click="UpdateBar_Click" />
+            </StackPanel>
+        </Border>
 
         <!-- Kar yağışı: sadece bu pencerenin içinde, tıklamaları engellemez -->
         <views:SnowLayer x:Name="Snow" Grid.ColumnSpan="2" Panel.ZIndex="100" />

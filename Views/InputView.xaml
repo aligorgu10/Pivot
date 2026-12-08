@@ -1,0 +1,186 @@
+<UserControl x:Class="GameBooster.Views.InputView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock Text="Fare ve klavye" Style="{StaticResource PageTitle}" />
+        <TextBlock Text="Nişan için önemli Windows ayarları tek yerde. Hepsi Windows'un kendi ayarı, istediğin an eski haline dönebilirsin."
+                   Style="{StaticResource PageSubtitle}" />
+
+        <!-- Güvenlik notu -->
+        <Border Style="{StaticResource InfoNote}">
+            <DockPanel>
+                <TextBlock Text="&#xE83D;" FontFamily="{StaticResource IconFont}" FontSize="16" Margin="0,1,12,0"
+                           Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Top" />
+                <TextBlock Style="{StaticResource MutedText}" FontSize="12.5"
+                           Text="Bu ayarlar Denetim Masası'ndaki Fare / Klavye / Erişilebilirlik ayarlarıyla birebir aynıdır. Hiçbir oyuna dokunulmaz, oyun dosyası değişmez: hiçbir oyunda ban sebebi olmaz." />
+            </DockPanel>
+        </Border>
+
+        <!-- ===== Fare ===== -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Fare" Style="{StaticResource SectionTitle}" Margin="0,0,0,12" />
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource RowIcon}">
+                            <TextBlock Text="&#xE962;" Style="{StaticResource RowGlyph}" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Fare ivmesini kapat" Style="{StaticResource RowTitle}" />
+                                <Border Style="{StaticResource Pill}" Margin="10,0,0,0">
+                                    <TextBlock Text="ÖNERİLEN" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource RowDesc}"
+                                       Text="Windows'taki &quot;İşaretçi hassasiyetini artır&quot;. Kapalıyken fareyi aynı mesafe oynatınca nişangâh hep aynı yere gider (kas hafızası)." />
+                        </StackPanel>
+                    </StackPanel>
+                    <CheckBox x:Name="AccelOffBox" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" Click="AccelOff_Click" />
+                </Grid>
+
+                <Border Style="{StaticResource RowBorder}" Margin="0,12,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="170" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,20,0">
+                            <Border Style="{StaticResource RowIcon}">
+                                <TextBlock Text="&#xE7C9;" Style="{StaticResource RowGlyph}" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="İmleç hızı" Style="{StaticResource RowTitle}" />
+                                <TextBlock Text="Oyunlar genelde kendi hassasiyetini kullanır; masaüstü için." Style="{StaticResource MutedText}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+                        <Slider x:Name="SpeedSlider" Grid.Column="1" Style="{StaticResource DarkSlider}" Minimum="1" Maximum="20"
+                                IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center"
+                                ValueChanged="Speed_Changed" PreviewMouseUp="Speed_Release" KeyUp="Speed_Release" />
+                        <TextBlock x:Name="SpeedText" Grid.Column="2" FontSize="13" VerticalAlignment="Center" TextAlignment="Right"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+                        <Button Grid.Column="3" Content="Varsayılan" Style="{StaticResource SecondaryButton}" Margin="14,0,0,0"
+                                Click="SpeedDefault_Click" ToolTip="Windows'un varsayılanı: 10/20 (6/11), çarpan ×1" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- ===== Fare tarama hızı testi ===== -->
+        <Border Style="{StaticResource Card}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="260" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,20,0">
+                    <TextBlock Text="Fare tarama hızı testi (Hz)" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource MutedText}" FontSize="12.5" Margin="0,6,0,14"
+                               Text="Farenin saniyede kaç kez konum gönderdiğini ölçer. Başlat'a bas, sonra fareyi sağdaki kutunun içinde hızlıca daireler çizerek oynat. Ölçüm sadece Pivot penceresi öndeyken çalışır." />
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="PollButton" Content="Testi başlat" Style="{StaticResource AccentButton}" FontSize="13" Padding="18,8"
+                                Click="Poll_Click" />
+                        <TextBlock x:Name="PollHint" Style="{StaticResource MutedText}" FontSize="12" Margin="14,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+                <Border x:Name="PollArea" Grid.Column="1" Height="140" CornerRadius="12" Background="{DynamicResource InsetBrush}"
+                        BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" Cursor="Cross">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock x:Name="PollValue" Text="—" FontSize="38" FontWeight="SemiBold" HorizontalAlignment="Center"
+                                   FontFamily="Segoe UI Variable Display, Segoe UI" Foreground="{DynamicResource TitleBrush}" />
+                        <TextBlock x:Name="PollSub" Text="Hz" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ===== Klavye ===== -->
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Klavye" Style="{StaticResource SectionTitle}" Margin="0,0,0,12" />
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource RowIcon}">
+                            <TextBlock Text="&#xE765;" Style="{StaticResource RowGlyph}" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Yapışkan Tuşlar penceresini kapat" Style="{StaticResource RowTitle}" />
+                                <Border Style="{StaticResource Pill}" Margin="10,0,0,0">
+                                    <TextBlock Text="ÖNERİLEN" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource RowDesc}"
+                                       Text="Oyunda Shift'e 5 kez basınca ya da Shift'i uzun basılı tutunca çıkıp oyunu küçülten pencereler artık açılmaz." />
+                        </StackPanel>
+                    </StackPanel>
+                    <CheckBox x:Name="ShortcutsOffBox" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" Click="ShortcutsOff_Click" />
+                </Grid>
+
+                <Border Style="{StaticResource RowBorder}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource RowIcon}">
+                                <TextBlock Text="&#xE916;" Style="{StaticResource RowGlyph}" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Tuş tekrarı" Style="{StaticResource RowTitle}" />
+                                <TextBlock Text="Bir tuşu basılı tutunca tekrar etmeye ne kadar sürede ve ne hızla başlasın." Style="{StaticResource MutedText}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+                        <Grid Margin="46,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="90" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Gecikme" Style="{StaticResource MutedText}" VerticalAlignment="Center" />
+                            <Slider x:Name="DelaySlider" Grid.Column="1" Style="{StaticResource DarkSlider}" Minimum="0" Maximum="3"
+                                    IsSnapToTickEnabled="True" TickFrequency="1" IsDirectionReversed="False"
+                                    ValueChanged="Repeat_Changed" PreviewMouseUp="Repeat_Release" KeyUp="Repeat_Release" />
+                            <TextBlock x:Name="DelayText" Grid.Column="2" FontSize="13" TextAlignment="Right" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Row="1" Text="Hız" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="0,8,0,0" />
+                            <Slider x:Name="RateSlider" Grid.Row="1" Grid.Column="1" Style="{StaticResource DarkSlider}" Minimum="0" Maximum="31"
+                                    IsSnapToTickEnabled="True" TickFrequency="1" Margin="0,8,0,0"
+                                    ValueChanged="Repeat_Changed" PreviewMouseUp="Repeat_Release" KeyUp="Repeat_Release" />
+                            <TextBlock x:Name="RateText" Grid.Row="1" Grid.Column="2" FontSize="13" TextAlignment="Right" VerticalAlignment="Center"
+                                       Margin="0,8,0,0" Foreground="{DynamicResource TextMutedBrush}" />
+                        </Grid>
+                        <TextBox Style="{StaticResource InputBox}" Tag="Denemek için buraya tıkla ve bir tuşu basılı tut…" Margin="46,12,0,0" Height="36" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- ===== Ses ===== -->
+        <Border Style="{StaticResource Card}">
+            <Grid>
+                <StackPanel Orientation="Horizontal">
+                    <Border Style="{StaticResource RowIcon}">
+                        <TextBlock Text="&#xE767;" Style="{StaticResource RowGlyph}" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Discord konuşunca oyunun sesi kısılmasın" Style="{StaticResource RowTitle}" />
+                        <TextBlock Style="{StaticResource RowDesc}"
+                                   Text="Windows biri sesli sohbette konuşunca diğer sesleri %80 kısabilir; ayak sesleri kaybolur. Bu ayar onu kapatır (Ses → İletişim → &quot;Hiçbir şey yapma&quot;)." />
+                    </StackPanel>
+                </StackPanel>
+                <CheckBox x:Name="DuckingOffBox" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" Click="DuckingOff_Click" />
+            </Grid>
+        </Border>
+
+        <!-- ===== Geri al ===== -->
+        <Grid Margin="2,0,0,0">
+            <TextBlock x:Name="RestoreInfo" Style="{StaticResource MutedText}" FontSize="12" VerticalAlignment="Center" Margin="0,0,200,0" />
+            <Button x:Name="RestoreButton" Content="Eski haline döndür" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right"
+                    Click="Restore_Click" />
+        </Grid>
+    </StackPanel>
+</UserControl>

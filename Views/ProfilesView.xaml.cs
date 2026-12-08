@@ -177,8 +177,12 @@ public partial class ProfilesView : UserControl
         var del = new Button { Content = "Sil", Margin = new Thickness(8, 0, 0, 0), MinWidth = 64 };
         del.SetResourceReference(StyleProperty, "SecondaryButton");
         del.Click += (_, _) => Delete(p, del);
+        var share = new Button { Content = "Paylaş", Margin = new Thickness(8, 0, 0, 0), ToolTip = "Arkadaşına gönderebileceğin bir kod kopyalar" };
+        share.SetResourceReference(StyleProperty, "SecondaryButton");
+        share.Click += (_, _) => Share(p);
         buttons.Children.Add(load);
         buttons.Children.Add(update);
+        buttons.Children.Add(share);
         buttons.Children.Add(del);
         Grid.SetColumn(buttons, 2);
         grid.Children.Add(buttons);
@@ -214,6 +218,49 @@ public partial class ProfilesView : UserControl
         p.IncludeBoost = old.IncludeBoost;
         p.IncludeResolution = old.IncludeResolution;
         ProfileService.Save(p);
+    }
+
+    // ===================== Paylaşım kodu =====================
+
+    private static void Share(SetupProfile p)
+    {
+        try
+        {
+            Clipboard.SetText(ProfileService.ToCode(p));
+            ToastService.Show("Kod kopyalandı", $"\"{p.Name}\" profilinin kodunu arkadaşına yapıştır (Discord vb.).", ToastService.Kind.Success);
+        }
+        catch (Exception ex)
+        {
+            ToastService.Show("Kopyalanamadı", ex.Message, ToastService.Kind.Error);
+        }
+    }
+
+    private void CodeBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter) Import();
+    }
+
+    private void Import_Click(object sender, RoutedEventArgs e) => Import();
+
+    private void Import()
+    {
+        var p = ProfileService.FromCode(CodeBox.Text);
+        if (p == null)
+        {
+            ToastService.Show("Kod geçersiz", "Kodun tamamını (PIVOT1: ile başlayan) kopyaladığından emin ol.", ToastService.Kind.Warning);
+            return;
+        }
+        // Aynı isim varsa sonuna sayı ekle (kendi profilinin üzerine yazmasın)
+        var baseName = p.Name;
+        for (int i = 2; ProfileService.Settings.Items.Any(x => x.Name.Equals(p.Name, StringComparison.OrdinalIgnoreCase)); i++)
+            p.Name = $"{baseName} ({i})";
+        var keepActive = ProfileService.Settings.Active;
+        ProfileService.Save(p);
+        ProfileService.Settings.Active = keepActive; // eklenen profil henüz yüklenmedi
+        SettingsService.Save();
+        CodeBox.Text = "";
+        RefreshList();
+        ToastService.Show($"\"{p.Name}\" eklendi", "Listeden \"Yükle\" ile kullanabilirsin.", ToastService.Kind.Success);
     }
 
     /// <summary>Vizor'daki gibi: ilk tık "Emin misin?" diye sorar, 3 sn içinde ikinci tık siler.</summary>

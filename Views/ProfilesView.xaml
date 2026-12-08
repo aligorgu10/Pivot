@@ -22,6 +22,20 @@
                             Click="Save_Click" />
                 </Grid>
                 <TextBlock x:Name="SaveStatus" Style="{StaticResource MutedText}" Margin="0,12,0,0" Visibility="Collapsed" />
+
+                <Border Style="{StaticResource Divider}" Margin="0,18,0,16" />
+                <TextBlock Text="Arkadaşından gelen kodu ekle" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" />
+                <TextBlock Style="{StaticResource MutedText}" FontSize="12" Margin="0,3,0,10"
+                           Text="Her profilin yanındaki &quot;Paylaş&quot; düğmesi bir kod kopyalar. Arkadaşın o kodu buraya yapıştırınca aynı kurulum onda da olur." />
+                <Grid Width="520" HorizontalAlignment="Left">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="CodeBox" Style="{StaticResource InputBox}" Height="38" Tag="PIVOT1:… kodunu yapıştır" KeyDown="CodeBox_KeyDown" />
+                    <Button Grid.Column="2" Content="Ekle" Style="{StaticResource SecondaryButton}" Height="38" Padding="20,0" Click="Import_Click" />
+                </Grid>
             </StackPanel>
         </Border>
 

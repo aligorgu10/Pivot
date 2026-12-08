@@ -81,7 +81,8 @@ public static class ProfileService
     }
 
     /// <summary>Profili yükler. Dönen satırlar kullanıcıya gösterilir.</summary>
-    public static async Task<List<string>> ApplyAsync(SetupProfile p, Window? owner)
+    /// <param name="auto">Oyun açılınca/kapanınca: çözünürlük onay penceresiz uygulanır, ses çıkmaz.</param>
+    public static async Task<List<string>> ApplyAsync(SetupProfile p, Window? owner, bool auto = false)
     {
         var log = new List<string>();
         if (Busy) return log;
@@ -145,9 +146,9 @@ public static class ProfileService
             }
 
             if (p.IncludeResolution && p.Resolution != null)
-                log.Add(ResolutionFlow.Apply(p.Resolution, owner));
+                log.Add(auto ? ResolutionFlow.ApplyDirect(p.Resolution) : ResolutionFlow.Apply(p.Resolution, owner));
 
-            Settings.Active = p.Name;
+            if (!p.Name.StartsWith(SnapshotPrefix, StringComparison.Ordinal)) Settings.Active = p.Name;
             SettingsService.Save();
         }
         finally
@@ -156,8 +157,78 @@ public static class ProfileService
             Busy = false;
             Changed?.Invoke();
         }
-        SoundService.On();
+        if (!auto) SoundService.On();
         return log;
+    }
+
+    /// <summary>Otomatik profilin "oyundan önceki hali" anlık görüntüsünün ad öneki (kayıtlı profil değildir).</summary>
+    public const string SnapshotPrefix = "\u0001";
+
+    // ===================== Paylaşım kodu =====================
+
+    private const string CodePrefix = "PIVOT1:";
+
+    /// <summary>Profili arkadaşa gönderilebilir kısa bir koda çevirir (sıkıştırılmış JSON, base64).</summary>
+    public static string ToCode(SetupProfile p)
+    {
+        var json = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(p);
+        using var ms = new System.IO.MemoryStream();
+        using (var z = new System.IO.Compression.BrotliStream(ms, System.IO.Compression.CompressionLevel.SmallestSize))
+            z.Write(json);
+        return CodePrefix + Convert.ToBase64String(ms.ToArray());
+    }
+
+    /// <summary>Koddan profil okur. Kod geçersizse null.</summary>
+    public static SetupProfile? FromCode(string code)
+    {
+        try
+        {
+            code = code.Trim();
+            if (!code.StartsWith(CodePrefix, StringComparison.OrdinalIgnoreCase)) return null;
+            var data = Convert.FromBase64String(code[CodePrefix.Length..].Trim());
+            using var z = new System.IO.Compression.BrotliStream(new System.IO.MemoryStream(data), System.IO.Compression.CompressionMode.Decompress);
+            using var outMs = new System.IO.MemoryStream();
+            z.CopyTo(outMs);
+            var p = System.Text.Json.JsonSerializer.Deserialize<SetupProfile>(outMs.ToArray());
+            if (p == null) return null;
+            // Güvenlik: değerleri makul aralıklara sıkıştır (bozuk/kasıtlı kodla ekran bozulmasın)
+            p.Name = (p.Name ?? "").Trim();
+            if (p.Name.Length == 0 || p.Name.Length > 40) p.Name = "Paylaşılan profil";
+            p.EyeStrength = Math.Clamp(p.EyeStrength, 0, 100);
+            p.Crackle = Math.Clamp(p.Crackle, 0, 100);
+            p.Bass = Math.Clamp(p.Bass, 0, 100);
+            if (p.Color is { } c)
+            {
+                c.Vibrance = Math.Clamp(c.Vibrance, 0, 100);
+                c.Brightness = Math.Clamp(c.Brightness, 0, 100);
+                c.Contrast = Math.Clamp(c.Contrast, 0, 100);
+                c.Gamma = Math.Clamp(c.Gamma, 0.3, 2.8);
+                c.Temperature = Math.Clamp(c.Temperature, 1900, 10000);
+                c.Hue = Math.Clamp(c.Hue, 0, 359);
+            }
+            if (p.Crosshair is { } x)
+            {
+                x.Size = Math.Clamp(x.Size, 1, 60);
+                x.Thickness = Math.Clamp(x.Thickness, 1, 20);
+                x.Gap = Math.Clamp(x.Gap, 0, 40);
+                x.Opacity = Math.Clamp(x.Opacity, 0, 100);
+                x.OutlineThickness = Math.Clamp(x.OutlineThickness, 0, 5);
+                x.Name = string.IsNullOrWhiteSpace(x.Name) ? "Paylaşılan" : x.Name.Trim()[..Math.Min(x.Name.Trim().Length, 30)];
+                try { System.Windows.Media.ColorConverter.ConvertFromString(x.Color); }
+                catch { x.Color = "#00FF00"; }
+            }
+            if (p.Resolution is { } r && (r.Width < 640 || r.Height < 480 || r.Width > 8000 || r.Height > 5000 || r.Hz is < 24 or > 600))
+            {
+                p.Resolution = null;
+                p.IncludeResolution = false;
+            }
+            p.Saved = DateTime.Now;
+            return p;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     /// <summary>Crosshair ayarlarını mevcut nesneye kopyalar (Crosshair sayfası aynı nesneyi kullanıyor).</summary>
